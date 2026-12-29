@@ -1,12 +1,12 @@
 # backstep
 
-a backlog finder for rhythm games. it lists the charts a player hasn't played yet. it can also list those not cleared, without a full combo or a perfect, or below a grade or score. each chart difficulty gets its own tab, and the list can be sorted, searched and filtered by level. one static page with no server of its own: it reads each game's scores straight from your browser.
+a backlog finder for rhythm games. a backlog here is the charts a player hasn't played yet. it can also be those not cleared, without a full combo or a perfect, or below a grade or score. each chart difficulty gets its own tab, and the list can be sorted, searched and filtered by level. one static page: it reads each game's scores straight from your browser.
 
-use it at <https://jjjhhhppp.github.io/backstep/>. pick a game, then a source, which is where that game's scores are kept. then type the player's name on that service, or pick a file. the address holds the game, source, player and tab, so a list can be bookmarked or shared.
+use it at <https://backstep.lucid.gay/>. pick a game, then a source, which is where that game's scores are kept. then type the player's name on that service, or pick a file. the address holds the game, source, player and tab, so a list can be bookmarked or shared.
 
 ## games
 
-each game and where its scores come from. a service is searched by the player's name there: the StepManiaX username or id, the Kamaitachi username, the AquaNet username, the V-ARCHIVE nickname.
+a service is searched by the player's name there: the StepManiaX username or id, the Kamaitachi username, the AquaNet username, the V-ARCHIVE nickname. official game accounts, such as Konami's e-amusement, aren't read.
 
 - StepManiaX: DesktopMan's StepManiaX API (api.smx.573.no)
 - SOUND VOLTEX: Tachi's Kamaitachi (kamai.tachi.ac), or the save file of your own Asphyxia CORE or MonkeyBusiness server
@@ -15,11 +15,11 @@ each game and where its scores come from. a service is searched by the player's 
 - DanceDanceRevolution, beatmania IIDX and GITADORA: the save file of your own Asphyxia CORE or MonkeyBusiness server
 - jubeat, pop'n music and MÚSECA: the save file of your own Asphyxia CORE server
 
-a save or export file comes from your own local server, and the page names the file to pick and where it is kept. the song and chart lists of every game but StepManiaX and DJMAX RESPECT V come from Tachi's seed files on GitHub.
+Asphyxia CORE and MonkeyBusiness are private servers for Konami's arcade games, and AquaDX is one for SEGA's. the page reads the save or export file of one you run, and names the file to pick. the song and chart lists of every game but StepManiaX and DJMAX RESPECT V come from Tachi's seed files on GitHub.
 
 ## privacy
 
-the page talks to the services above, raw.githubusercontent.com and lucid.gay, and each of them sees your ip address. v-archive.net's privacy page says it logs the address, time and browser of each request for a month. the footer's badge loads from lucid.gay, the maker's site. whoever hosts the page sees it as well: on GitHub Pages, GitHub.
+the page talks to the services above, raw.githubusercontent.com and lucid.gay, and each of them sees your ip address. v-archive.net's privacy page says it logs the address, time and browser of each request for a month. the footer's badge loads from lucid.gay, my own site. whoever hosts the page sees it as well: on GitHub Pages, GitHub.
 
 what it saves (lists, scores, the notification switch, hidden songs) stays in your browser, and "forget saved data" in the filters panel clears it. a save or export file is read in the browser, held in memory while the page is open, and never uploaded or stored. a chart's YouTube link sends YouTube its title and artist, and only when clicked.
 
