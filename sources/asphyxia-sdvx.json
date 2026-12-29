@@ -1,0 +1,243 @@
+{
+  "id": "asphyxia-sdvx",
+  "game": "sdvx",
+  "name": "Asphyxia CORE save file",
+  "credit": {
+    "text": "Tachi's seed files",
+    "url": "https://github.com/zkldi/Tachi",
+    "licence": {
+      "text": "Unlicense",
+      "url": "https://unlicense.org/"
+    }
+  },
+  "accent": {
+    "light": "#00696f",
+    "dark": "#6fd3cf"
+  },
+  "file": {
+    "format": "nedb",
+    "name": "sdvx@asphyxia.db",
+    "note": "it is in the savedata folder beside Asphyxia CORE. the chart list has 13 NBL charts that the save has no type for, so they are left out.",
+    "where": {
+      "collection": "music"
+    },
+    "player": "__refid",
+    "order": "createdAt.$$date",
+    "names": {
+      "where": {
+        "collection": "profile"
+      },
+      "player": "__refid",
+      "name": "name"
+    }
+  },
+  "difficulties": [
+    "NOV",
+    "ADV",
+    "EXH",
+    "INF",
+    "GRV",
+    "HVN",
+    "VVD",
+    "XCD",
+    "MXM",
+    "ULT"
+  ],
+  "defaultDifficulty": "EXH",
+  "grades": [
+    {
+      "id": "S",
+      "name": "S"
+    },
+    {
+      "id": "AAA+",
+      "name": "AAA+"
+    },
+    {
+      "id": "AAA",
+      "name": "AAA"
+    },
+    {
+      "id": "AA+",
+      "name": "AA+"
+    },
+    {
+      "id": "AA",
+      "name": "AA"
+    },
+    {
+      "id": "A+",
+      "name": "A+"
+    },
+    {
+      "id": "A",
+      "name": "A"
+    },
+    {
+      "id": "B",
+      "name": "B"
+    },
+    {
+      "id": "C",
+      "name": "C"
+    },
+    {
+      "id": "D",
+      "name": "D"
+    }
+  ],
+  "requests": {
+    "songs": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/songs-sdvx.json",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist"
+      }
+    },
+    "charts": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-sdvx.json",
+      "fields": {
+        "id": "id",
+        "song": "songID",
+        "difficulty": "difficulty",
+        "level": "levelNum",
+        "gameId": "data.inGameID",
+        "slot": {
+          "path": "difficulty",
+          "map": {
+            "NOV": 0,
+            "ADV": 1,
+            "EXH": 2,
+            "INF": 3,
+            "GRV": 3,
+            "HVN": 3,
+            "VVD": 3,
+            "XCD": 3,
+            "MXM": 4,
+            "ULT": 5
+          }
+        }
+      }
+    },
+    "plays": {
+      "fields": {
+        "gameId": "mid",
+        "slot": "type",
+        "score": "score",
+        "cleared": {
+          "path": "clear",
+          "map": {
+            "0": null,
+            "1": false,
+            "2": true,
+            "3": true,
+            "4": true,
+            "5": true,
+            "6": true
+          }
+        },
+        "fullCombo": {
+          "path": "clear",
+          "map": {
+            "0": null,
+            "1": false,
+            "2": false,
+            "3": false,
+            "4": true,
+            "5": true,
+            "6": false
+          }
+        },
+        "grade": {
+          "path": "grade",
+          "map": {
+            "0": null,
+            "1": "D",
+            "2": "C",
+            "3": "B",
+            "4": "A",
+            "5": "A+",
+            "6": "AA",
+            "7": "AA+",
+            "8": "AAA",
+            "9": "AAA+",
+            "10": "S"
+          }
+        },
+        "lamps": {
+          "lamp": {
+            "path": "clear",
+            "map": {
+              "0": null,
+              "1": "FAILED",
+              "2": "CLEAR",
+              "3": "EXCESSIVE CLEAR",
+              "4": "ULTIMATE CHAIN",
+              "5": "PERFECT ULTIMATE CHAIN",
+              "6": "MAXXIVE CLEAR"
+            }
+          }
+        }
+      }
+    }
+  },
+  "check": {
+    "songs": 2374,
+    "charts": 8847,
+    "everyDifficulty": true,
+    "left": {
+      "songs": 0,
+      "charts": 0,
+      "noSong": 0
+    }
+  },
+  "defaultBacklog": "unplayed",
+  "ladders": {
+    "lamp": [
+      {
+        "id": "FAILED",
+        "name": "failed"
+      },
+      {
+        "id": "CLEAR",
+        "name": "cleared"
+      },
+      {
+        "id": "EXCESSIVE CLEAR",
+        "name": "excessive clear"
+      },
+      {
+        "id": "MAXXIVE CLEAR",
+        "name": "maxxive clear"
+      },
+      {
+        "id": "ULTIMATE CHAIN",
+        "name": "full combo"
+      },
+      {
+        "id": "PERFECT ULTIMATE CHAIN",
+        "name": "perfect"
+      }
+    ]
+  },
+  "backlogs": {
+    "cleared": {
+      "ladder": "lamp",
+      "atLeast": "CLEAR"
+    },
+    "fullCombo": {
+      "ladder": "lamp",
+      "atLeast": "ULTIMATE CHAIN"
+    },
+    "perfect": {
+      "ladder": "lamp",
+      "atLeast": "PERFECT ULTIMATE CHAIN"
+    },
+    "grade": {},
+    "score": {
+      "unit": "points",
+      "max": 10000000
+    }
+  }
+}

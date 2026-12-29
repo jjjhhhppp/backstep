@@ -1,0 +1,187 @@
+{
+  "id": "asphyxia-gitadora",
+  "game": "gitadora",
+  "name": "Asphyxia CORE save file",
+  "credit": {
+    "text": "Tachi's seed files",
+    "url": "https://github.com/zkldi/Tachi",
+    "licence": {
+      "text": "Unlicense",
+      "url": "https://unlicense.org/"
+    }
+  },
+  "accent": {
+    "light": "#2e6b2e",
+    "dark": "#9fd89f"
+  },
+  "file": {
+    "format": "nedb",
+    "name": "gitadora@asphyxia.db",
+    "note": "it is in the savedata folder beside Asphyxia CORE. guitar, bass and drums are all read.",
+    "lacks": "charts newer than FUZZ-UP",
+    "where": {
+      "collection": "scores",
+      "game": [
+        "gf",
+        "dm"
+      ]
+    },
+    "player": "__refid",
+    "order": "createdAt.$$date",
+    "each": [
+      {
+        "path": "record.scores",
+        "as": "song"
+      },
+      {
+        "path": "song.diffs",
+        "as": "chart"
+      }
+    ],
+    "names": {
+      "where": {
+        "collection": "playerinfo"
+      },
+      "player": "__refid",
+      "name": "name"
+    }
+  },
+  "difficulties": [
+    "GUITAR BASIC",
+    "GUITAR ADVANCED",
+    "GUITAR EXTREME",
+    "GUITAR MASTER",
+    "BASS BASIC",
+    "BASS ADVANCED",
+    "BASS EXTREME",
+    "BASS MASTER",
+    "DRUMS BASIC",
+    "DRUMS ADVANCED",
+    "DRUMS EXTREME",
+    "DRUMS MASTER"
+  ],
+  "defaultDifficulty": "GUITAR EXTREME",
+  "requests": {
+    "songs": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/songs-gitadora.json",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist"
+      }
+    },
+    "charts": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-gitadora-gita.json",
+      "where": {
+        "versions": ["matixx", "exchain", "nextage", "highVoltage", "fuzzUp"]
+      },
+      "fields": {
+        "id": "id",
+        "song": "songID",
+        "difficulty": {
+          "path": "difficulty",
+          "map": {
+            "BASIC": "GUITAR BASIC",
+            "ADVANCED": "GUITAR ADVANCED",
+            "EXTREME": "GUITAR EXTREME",
+            "MASTER": "GUITAR MASTER",
+            "BASS BASIC": "BASS BASIC",
+            "BASS ADVANCED": "BASS ADVANCED",
+            "BASS EXTREME": "BASS EXTREME",
+            "BASS MASTER": "BASS MASTER"
+          }
+        },
+        "level": "levelNum",
+        "gameId": "data.inGameID",
+        "slot": {
+          "path": "difficulty",
+          "map": {
+            "BASIC": 1,
+            "ADVANCED": 2,
+            "EXTREME": 3,
+            "MASTER": 4,
+            "BASS BASIC": 5,
+            "BASS ADVANCED": 6,
+            "BASS EXTREME": 7,
+            "BASS MASTER": 8
+          }
+        }
+      },
+      "also": [
+        {
+          "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-gitadora-dora.json",
+          "fields": {
+            "difficulty": {
+              "path": "difficulty",
+              "map": {
+                "BASIC": "DRUMS BASIC",
+                "ADVANCED": "DRUMS ADVANCED",
+                "EXTREME": "DRUMS EXTREME",
+                "MASTER": "DRUMS MASTER"
+              }
+            },
+            "slot": {
+              "path": "difficulty",
+              "map": {
+                "BASIC": 11,
+                "ADVANCED": 12,
+                "EXTREME": 13,
+                "MASTER": 14
+              }
+            }
+          }
+        }
+      ]
+    },
+    "plays": {
+      "fields": {
+        "gameId": "songKey",
+        "slot": {
+          "add": [
+            {
+              "path": "chartKey",
+              "map": {
+                "1": 1,
+                "2": 2,
+                "3": 3,
+                "4": 4,
+                "5": 5,
+                "6": 6,
+                "7": 7,
+                "8": 8
+              }
+            },
+            {
+              "path": "record.game",
+              "map": {
+                "gf": 0,
+                "dm": 10
+              }
+            }
+          ]
+        },
+        "score": {
+          "path": "chart.perc",
+          "div": 100
+        }
+      }
+    }
+  },
+  "check": {
+    "songs": 1612,
+    "charts": 16929,
+    "everyDifficulty": true,
+    "left": {
+      "songs": 0,
+      "charts": 0,
+      "noSong": 0
+    }
+  },
+  "defaultBacklog": "unplayed",
+  "backlogs": {
+    "score": {
+      "unit": "percent",
+      "max": 100
+    }
+  }
+}

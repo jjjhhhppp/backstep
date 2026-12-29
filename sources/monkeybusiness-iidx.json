@@ -1,0 +1,245 @@
+{
+  "id": "monkeybusiness-iidx",
+  "game": "iidx",
+  "name": "MonkeyBusiness save file",
+  "credit": {
+    "text": "Tachi's seed files",
+    "url": "https://github.com/zkldi/Tachi",
+    "licence": {
+      "text": "Unlicense",
+      "url": "https://unlicense.org/"
+    }
+  },
+  "accent": {
+    "light": "#1d5fa0",
+    "dark": "#8fc3f5"
+  },
+  "file": {
+    "format": "tinydb",
+    "name": "db.json",
+    "note": "it is in the folder MonkeyBusiness runs from. SP and DP are both read.",
+    "lacks": "beginner charts",
+    "table": "iidx_scores_best",
+    "player": "iidx_id",
+    "names": {
+      "table": "iidx_profile",
+      "player": "iidx_id",
+      "name": [
+        "version.34.djname",
+        "version.33.djname",
+        "version.32.djname",
+        "version.31.djname",
+        "version.30.djname",
+        "version.29.djname",
+        "version.20.djname",
+        "version.19.djname",
+        "version.18.djname"
+      ]
+    }
+  },
+  "difficulties": [
+    "SP NORMAL",
+    "SP HYPER",
+    "SP ANOTHER",
+    "SP LEGGENDARIA",
+    "DP NORMAL",
+    "DP HYPER",
+    "DP ANOTHER",
+    "DP LEGGENDARIA"
+  ],
+  "defaultDifficulty": "SP ANOTHER",
+  "ladders": {
+    "lamp": [
+      {
+        "id": "NO PLAY",
+        "name": "no play"
+      },
+      {
+        "id": "FAILED",
+        "name": "failed"
+      },
+      {
+        "id": "ASSIST CLEAR",
+        "name": "assist clear"
+      },
+      {
+        "id": "EASY CLEAR",
+        "name": "easy clear"
+      },
+      {
+        "id": "CLEAR",
+        "name": "clear"
+      },
+      {
+        "id": "HARD CLEAR",
+        "name": "hard clear"
+      },
+      {
+        "id": "EX HARD CLEAR",
+        "name": "ex hard clear"
+      },
+      {
+        "id": "FULL COMBO",
+        "name": "full combo"
+      }
+    ]
+  },
+  "requests": {
+    "songs": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/songs-iidx.json",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist"
+      }
+    },
+    "charts": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-iidx-sp.json",
+      "where": {
+        "isPrimary": true,
+        "difficulty": [
+          "NORMAL",
+          "HYPER",
+          "ANOTHER",
+          "LEGGENDARIA"
+        ],
+        "versions": [
+          "26-omni", "27-omni", "28-omni", "29-omni", "30-omni", "31-omni", "32-omni", "33-omni",
+          "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34"
+        ]
+      },
+      "fields": {
+        "id": "id",
+        "song": "songID",
+        "difficulty": {
+          "path": "difficulty",
+          "map": {
+            "NORMAL": "SP NORMAL",
+            "HYPER": "SP HYPER",
+            "ANOTHER": "SP ANOTHER",
+            "LEGGENDARIA": "SP LEGGENDARIA"
+          }
+        },
+        "level": "levelNum",
+        "gameId": "data.inGameID",
+        "slot": {
+          "path": "difficulty",
+          "map": {
+            "NORMAL": 1,
+            "HYPER": 2,
+            "ANOTHER": 3,
+            "LEGGENDARIA": 4
+          }
+        }
+      },
+      "also": [
+        {
+          "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-iidx-dp.json",
+          "fields": {
+            "difficulty": {
+              "path": "difficulty",
+              "map": {
+                "NORMAL": "DP NORMAL",
+                "HYPER": "DP HYPER",
+                "ANOTHER": "DP ANOTHER",
+                "LEGGENDARIA": "DP LEGGENDARIA"
+              }
+            },
+            "slot": {
+              "path": "difficulty",
+              "map": {
+                "NORMAL": 6,
+                "HYPER": 7,
+                "ANOTHER": 8,
+                "LEGGENDARIA": 9
+              }
+            }
+          }
+        }
+      ]
+    },
+    "plays": {
+      "fields": {
+        "gameId": "music_id",
+        "slot": {
+          "add": [
+            "chart_id",
+            {
+              "path": "play_style",
+              "map": {
+                "0": 0,
+                "1": 5
+              }
+            }
+          ]
+        },
+        "score": "ex_score",
+        "cleared": {
+          "path": "clear_flg",
+          "map": {
+            "0": false,
+            "1": false,
+            "2": false,
+            "3": false,
+            "4": true,
+            "5": true,
+            "6": true,
+            "7": true
+          }
+        },
+        "fullCombo": {
+          "path": "clear_flg",
+          "map": {
+            "0": false,
+            "1": false,
+            "2": false,
+            "3": false,
+            "4": false,
+            "5": false,
+            "6": false,
+            "7": true
+          }
+        },
+        "lamps": {
+          "lamp": {
+            "path": "clear_flg",
+            "map": {
+              "0": "NO PLAY",
+              "1": "FAILED",
+              "2": "ASSIST CLEAR",
+              "3": "EASY CLEAR",
+              "4": "CLEAR",
+              "5": "HARD CLEAR",
+              "6": "EX HARD CLEAR",
+              "7": "FULL COMBO"
+            }
+          }
+        }
+      }
+    }
+  },
+  "check": {
+    "songs": 2613,
+    "charts": 15745,
+    "everyDifficulty": true,
+    "left": {
+      "songs": 0,
+      "charts": 0,
+      "noSong": 0
+    }
+  },
+  "defaultBacklog": "unplayed",
+  "backlogs": {
+    "cleared": {
+      "ladder": "lamp",
+      "atLeast": "CLEAR"
+    },
+    "fullCombo": {
+      "ladder": "lamp",
+      "atLeast": "FULL COMBO"
+    },
+    "score": {
+      "unit": "points"
+    }
+  }
+}

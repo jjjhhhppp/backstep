@@ -1,0 +1,226 @@
+{
+  "id": "tachi-sdvx",
+  "game": "sdvx",
+  "name": "Kamaitachi",
+  "credit": {"text":"Tachi's Kamaitachi","url":"https://kamai.tachi.ac"},
+  "accent": {
+    "light": "#00696f",
+    "dark": "#6fd3cf"
+  },
+  "base": "https://kamai.tachi.ac",
+  "encode": "params",
+  "difficulties": [
+    "NOV",
+    "ADV",
+    "EXH",
+    "INF",
+    "GRV",
+    "HVN",
+    "VVD",
+    "XCD",
+    "NBL",
+    "MXM",
+    "ULT"
+  ],
+  "defaultDifficulty": "EXH",
+  "playsInCharts": true,
+  "grades": [
+    {
+      "id": "PUC",
+      "name": "PUC"
+    },
+    {
+      "id": "S",
+      "name": "S"
+    },
+    {
+      "id": "AAA+",
+      "name": "AAA+"
+    },
+    {
+      "id": "AAA",
+      "name": "AAA"
+    },
+    {
+      "id": "AA+",
+      "name": "AA+"
+    },
+    {
+      "id": "AA",
+      "name": "AA"
+    },
+    {
+      "id": "A+",
+      "name": "A+"
+    },
+    {
+      "id": "A",
+      "name": "A"
+    },
+    {
+      "id": "B",
+      "name": "B"
+    },
+    {
+      "id": "C",
+      "name": "C"
+    },
+    {
+      "id": "D",
+      "name": "D"
+    }
+  ],
+  "live": {
+    "method": "poll",
+    "minutes": 15
+  },
+  "requests": {
+    "songs": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/songs-sdvx.json",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist"
+      }
+    },
+    "charts": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-sdvx.json",
+      "fields": {
+        "id": "id",
+        "song": "songID",
+        "difficulty": "difficulty",
+        "level": "levelNum"
+      }
+    },
+    "player": {
+      "path": "/api/v1/users/{name}",
+      "list": "body",
+      "single": true,
+      "reserved": [
+        "me"
+      ],
+      "absent": {
+        "status": 404,
+        "field": "description",
+        "has": [
+          "does not exist"
+        ]
+      },
+      "fields": {
+        "id": "id",
+        "name": "username"
+      }
+    },
+    "plays": {
+      "path": "/api/v1/users/{player}/games/sdvx/pbs/all",
+      "list": "body.pbs",
+      "absent": {
+        "status": 404,
+        "field": "description",
+        "has": [
+          "has not played",
+          "does not exist"
+        ]
+      },
+      "fields": {
+        "chart": "chartID",
+        "score": "scoreData.score",
+        "cleared": {
+          "path": "scoreData.lamp",
+          "map": {
+            "FAILED": false,
+            "CLEAR": true,
+            "EXCESSIVE CLEAR": true,
+            "MAXXIVE CLEAR": true,
+            "ULTIMATE CHAIN": true,
+            "PERFECT ULTIMATE CHAIN": true
+          }
+        },
+        "grade": "scoreData.grade",
+        "fullCombo": {
+          "path": "scoreData.lamp",
+          "map": {
+            "FAILED": false,
+            "CLEAR": false,
+            "EXCESSIVE CLEAR": false,
+            "MAXXIVE CLEAR": false,
+            "ULTIMATE CHAIN": true,
+            "PERFECT ULTIMATE CHAIN": true
+          }
+        },
+        "lamps": {
+          "lamp": "scoreData.lamp"
+        }
+      }
+    },
+    "clears": {
+      "from": "plays",
+      "keep": {
+        "cleared": true
+      }
+    }
+  },
+  "check": {
+    "songs": 2000,
+    "charts": 8000,
+    "everyDifficulty": true,
+    "chartCount": {
+      "path": "/api/v1/games/sdvx",
+      "field": "body.chartCount"
+    },
+    "chartIds": {
+      "path": "/api/v1/games/sdvx/charts",
+      "list": "body.charts",
+      "field": "chartID"
+    },
+    "noPlayer": "backstep-check-no-such-player"
+  },
+  "defaultBacklog": "unplayed",
+  "ladders": {
+    "lamp": [
+      {
+        "id": "FAILED",
+        "name": "failed"
+      },
+      {
+        "id": "CLEAR",
+        "name": "cleared"
+      },
+      {
+        "id": "EXCESSIVE CLEAR",
+        "name": "excessive clear"
+      },
+      {
+        "id": "MAXXIVE CLEAR",
+        "name": "maxxive clear"
+      },
+      {
+        "id": "ULTIMATE CHAIN",
+        "name": "full combo"
+      },
+      {
+        "id": "PERFECT ULTIMATE CHAIN",
+        "name": "perfect"
+      }
+    ]
+  },
+  "backlogs": {
+    "cleared": {
+      "ladder": "lamp",
+      "atLeast": "CLEAR"
+    },
+    "fullCombo": {
+      "ladder": "lamp",
+      "atLeast": "ULTIMATE CHAIN"
+    },
+    "perfect": {
+      "ladder": "lamp",
+      "atLeast": "PERFECT ULTIMATE CHAIN"
+    },
+    "grade": {},
+    "score": {
+      "unit": "points",
+      "max": 10000000
+    }
+  }
+}

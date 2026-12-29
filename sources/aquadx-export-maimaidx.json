@@ -1,0 +1,281 @@
+{
+  "id": "aquadx-export-maimaidx",
+  "game": "maimaidx",
+  "name": "AquaDX export",
+  "credit": {
+    "text": "AquaDX",
+    "url": "https://aquadx.net",
+    "licence": {
+      "text": "CC BY-NC-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+    }
+  },
+  "accent": {
+    "light": "#00657a",
+    "dark": "#6cc7dc"
+  },
+  "file": {
+    "format": "json",
+    "name": "AquaDX_maimai2_export_NAME.json",
+    "note": "the export button of your AquaDX's maimai DX settings saves it.",
+    "table": "userMusicDetailList",
+    "is": {
+      "gameId": [
+        "SDEZ"
+      ]
+    },
+    "names": {
+      "name": "userData.userName"
+    }
+  },
+  "difficulties": [
+    "Basic",
+    "Advanced",
+    "Expert",
+    "Master",
+    "Re:Master",
+    "DX Basic",
+    "DX Advanced",
+    "DX Expert",
+    "DX Master",
+    "DX Re:Master"
+  ],
+  "defaultDifficulty": "DX Master",
+  "grades": [
+    {
+      "id": "SSS+",
+      "name": "SSS+"
+    },
+    {
+      "id": "SSS",
+      "name": "SSS"
+    },
+    {
+      "id": "SS+",
+      "name": "SS+"
+    },
+    {
+      "id": "SS",
+      "name": "SS"
+    },
+    {
+      "id": "S+",
+      "name": "S+"
+    },
+    {
+      "id": "S",
+      "name": "S"
+    },
+    {
+      "id": "AAA",
+      "name": "AAA"
+    },
+    {
+      "id": "AA",
+      "name": "AA"
+    },
+    {
+      "id": "A",
+      "name": "A"
+    },
+    {
+      "id": "BBB",
+      "name": "BBB"
+    },
+    {
+      "id": "BB",
+      "name": "BB"
+    },
+    {
+      "id": "B",
+      "name": "B"
+    },
+    {
+      "id": "C",
+      "name": "C"
+    },
+    {
+      "id": "D",
+      "name": "D"
+    }
+  ],
+  "requests": {
+    "songs": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/songs-maimaidx.json",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist",
+        "genre": "data.genre"
+      }
+    },
+    "charts": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-maimaidx.json",
+      "fields": {
+        "id": "id",
+        "song": "songID",
+        "difficulty": "difficulty",
+        "level": "levelNum",
+        "gameId": "data.inGameID",
+        "slot": {
+          "path": "difficulty",
+          "map": {
+            "Basic": 0,
+            "Advanced": 1,
+            "Expert": 2,
+            "Master": 3,
+            "Re:Master": 4,
+            "DX Basic": 0,
+            "DX Advanced": 1,
+            "DX Expert": 2,
+            "DX Master": 3,
+            "DX Re:Master": 4
+          }
+        }
+      }
+    },
+    "plays": {
+      "fields": {
+        "gameId": "musicId",
+        "slot": "level",
+        "score": {
+          "path": "achievement",
+          "div": 10000
+        },
+        "grade": {
+          "path": "achievement",
+          "steps": [
+            {
+              "min": 1005000,
+              "id": "SSS+"
+            },
+            {
+              "min": 1000000,
+              "id": "SSS"
+            },
+            {
+              "min": 995000,
+              "id": "SS+"
+            },
+            {
+              "min": 990000,
+              "id": "SS"
+            },
+            {
+              "min": 980000,
+              "id": "S+"
+            },
+            {
+              "min": 970000,
+              "id": "S"
+            },
+            {
+              "min": 940000,
+              "id": "AAA"
+            },
+            {
+              "min": 900000,
+              "id": "AA"
+            },
+            {
+              "min": 800000,
+              "id": "A"
+            },
+            {
+              "min": 750000,
+              "id": "BBB"
+            },
+            {
+              "min": 700000,
+              "id": "BB"
+            },
+            {
+              "min": 600000,
+              "id": "B"
+            },
+            {
+              "min": 500000,
+              "id": "C"
+            },
+            {
+              "min": 0,
+              "id": "D"
+            }
+          ]
+        },
+        "fullCombo": {
+          "path": "comboStatus",
+          "map": {
+            "0": false,
+            "1": true,
+            "2": true,
+            "3": true,
+            "4": true
+          }
+        },
+        "lamps": {
+          "combo": {
+            "path": "comboStatus",
+            "map": {
+              "0": "none",
+              "1": "fc",
+              "2": "fc+",
+              "3": "ap",
+              "4": "ap+"
+            }
+          }
+        }
+      }
+    }
+  },
+  "check": {
+    "songs": 1500,
+    "charts": 7000,
+    "everyDifficulty": true,
+    "left": {
+      "songs": 1,
+      "charts": 0,
+      "noSong": 4
+    }
+  },
+  "defaultBacklog": "unplayed",
+  "ladders": {
+    "combo": [
+      {
+        "id": "none",
+        "name": "none"
+      },
+      {
+        "id": "fc",
+        "name": "full combo"
+      },
+      {
+        "id": "fc+",
+        "name": "full combo+"
+      },
+      {
+        "id": "ap",
+        "name": "all perfect"
+      },
+      {
+        "id": "ap+",
+        "name": "all perfect+"
+      }
+    ]
+  },
+  "backlogs": {
+    "fullCombo": {
+      "ladder": "combo",
+      "atLeast": "fc"
+    },
+    "perfect": {
+      "ladder": "combo",
+      "atLeast": "ap"
+    },
+    "grade": {},
+    "score": {
+      "unit": "percent",
+      "max": 101
+    }
+  }
+}

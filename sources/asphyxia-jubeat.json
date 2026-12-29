@@ -1,0 +1,210 @@
+{
+  "id": "asphyxia-jubeat",
+  "game": "jubeat",
+  "name": "Asphyxia CORE save file",
+  "credit": {
+    "text": "Tachi's seed files",
+    "url": "https://github.com/zkldi/Tachi",
+    "licence": {
+      "text": "Unlicense",
+      "url": "https://unlicense.org/"
+    }
+  },
+  "accent": {
+    "light": "#9a2c6e",
+    "dark": "#f29ccb"
+  },
+  "file": {
+    "format": "nedb",
+    "name": "jubeat@asphyxia.db",
+    "note": "it is in the savedata folder beside Asphyxia CORE. normal and hard-mode scores are both read.",
+    "where": {
+      "collection": "score",
+      "isHardMode": [
+        false,
+        true
+      ]
+    },
+    "player": "__refid",
+    "order": "createdAt.$$date",
+    "names": {
+      "where": {
+        "collection": "profile"
+      },
+      "player": "__refid",
+      "name": "name"
+    }
+  },
+  "difficulties": [
+    "BSC",
+    "ADV",
+    "EXT",
+    "HARD BSC",
+    "HARD ADV",
+    "HARD EXT"
+  ],
+  "defaultDifficulty": "EXT",
+  "ladders": {
+    "lamp": [
+      {
+        "id": "FAILED",
+        "name": "failed"
+      },
+      {
+        "id": "CLEAR",
+        "name": "cleared"
+      },
+      {
+        "id": "FULL COMBO",
+        "name": "full combo"
+      },
+      {
+        "id": "EXCELLENT",
+        "name": "excellent"
+      }
+    ]
+  },
+  "requests": {
+    "songs": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/songs-jubeat.json",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist"
+      }
+    },
+    "charts": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-jubeat.json",
+      "fields": {
+        "id": "id",
+        "song": "songID",
+        "difficulty": "difficulty",
+        "level": "levelNum",
+        "gameId": "data.inGameID",
+        "slot": {
+          "path": "difficulty",
+          "map": {
+            "BSC": 0,
+            "ADV": 1,
+            "EXT": 2,
+            "HARD BSC": 3,
+            "HARD ADV": 4,
+            "HARD EXT": 5
+          }
+        }
+      }
+    },
+    "plays": {
+      "fields": {
+        "gameId": "musicId",
+        "slot": {
+          "add": [
+            "seq",
+            {
+              "path": "isHardMode",
+              "map": {
+                "false": 0,
+                "true": 3
+              }
+            }
+          ]
+        },
+        "score": "score",
+        "cleared": {
+          "path": "clear",
+          "map": {
+            "0": null,
+            "1": false,
+            "2": true,
+            "3": true,
+            "4": true,
+            "5": true,
+            "6": true,
+            "7": true,
+            "8": true,
+            "9": true,
+            "10": true,
+            "11": true,
+            "12": true,
+            "13": true,
+            "14": true,
+            "15": true
+          }
+        },
+        "fullCombo": {
+          "path": "clear",
+          "map": {
+            "0": null,
+            "1": false,
+            "2": false,
+            "3": false,
+            "4": true,
+            "5": true,
+            "6": true,
+            "7": true,
+            "8": true,
+            "9": true,
+            "10": true,
+            "11": true,
+            "12": true,
+            "13": true,
+            "14": true,
+            "15": true
+          }
+        },
+        "lamps": {
+          "lamp": {
+            "path": "clear",
+            "map": {
+              "0": null,
+              "1": "FAILED",
+              "2": "CLEAR",
+              "3": "CLEAR",
+              "4": "FULL COMBO",
+              "5": "FULL COMBO",
+              "6": "FULL COMBO",
+              "7": "FULL COMBO",
+              "8": "EXCELLENT",
+              "9": "EXCELLENT",
+              "10": "EXCELLENT",
+              "11": "EXCELLENT",
+              "12": "EXCELLENT",
+              "13": "EXCELLENT",
+              "14": "EXCELLENT",
+              "15": "EXCELLENT"
+            }
+          }
+        }
+      }
+    }
+  },
+  "check": {
+    "songs": 1563,
+    "charts": 9378,
+    "everyDifficulty": true,
+    "left": {
+      "songs": 0,
+      "charts": 0,
+      "noSong": 0
+    }
+  },
+  "defaultBacklog": "unplayed",
+  "backlogs": {
+    "cleared": {
+      "ladder": "lamp",
+      "atLeast": "CLEAR"
+    },
+    "fullCombo": {
+      "ladder": "lamp",
+      "atLeast": "FULL COMBO"
+    },
+    "perfect": {
+      "ladder": "lamp",
+      "atLeast": "EXCELLENT"
+    },
+    "score": {
+      "unit": "points",
+      "max": 1000000
+    }
+  }
+}

@@ -1,0 +1,297 @@
+{
+  "id": "smx-api",
+  "game": "smx",
+  "name": "DesktopMan's API",
+  "credit": {"text":"DesktopMan's StepManiaX API","url":"https://github.com/DesktopMan/smx-api-docs"},
+  "accent": {
+    "light": "#5b3fb0",
+    "dark": "#b7a4f5"
+  },
+  "base": "https://api.smx.573.no",
+  "encode": "q-json",
+  "page": {
+    "size": 1000,
+    "take": "_take",
+    "skip": "_skip"
+  },
+  "difficulties": [
+    "basic",
+    "easy",
+    "easy+",
+    "hard",
+    "hard+",
+    "wild",
+    "dual",
+    "dual+",
+    "full",
+    "full+"
+  ],
+  "defaultDifficulty": "wild",
+  "grades": [
+    {
+      "id": 0,
+      "name": "100k"
+    },
+    {
+      "id": 1,
+      "name": "6★"
+    },
+    {
+      "id": 2,
+      "name": "5★"
+    },
+    {
+      "id": 3,
+      "name": "4★"
+    },
+    {
+      "id": 4,
+      "name": "3★"
+    },
+    {
+      "id": 5,
+      "name": "2★"
+    },
+    {
+      "id": 6,
+      "name": "1★"
+    }
+  ],
+  "live": {
+    "method": "poll",
+    "minutes": 5,
+    "socket": {
+      "path": "/scores",
+      "query": {
+        "gamer_id": "{player}"
+      },
+      "heartbeat": 30,
+      "fields": {
+        "player": "gamer_id",
+        "chart": "song_chart_id",
+        "score": "score",
+        "cleared": "cleared",
+        "grade": "grade",
+        "fullCombo": "full_combo",
+        "lamps": {
+          "clear": {
+            "path": "cleared",
+            "map": {
+              "true": "yes",
+              "false": "no"
+            }
+          },
+          "combo": {
+            "path": "full_combo",
+            "map": {
+              "true": "yes",
+              "false": "no"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requests": {
+    "songs": {
+      "path": "/songs",
+      "paged": true,
+      "query": {
+        "is_enabled": true,
+        "_sum_by": [
+          "id",
+          "title",
+          "artist",
+          "genre",
+          "bpm",
+          "release_date"
+        ],
+        "_sum": "first_ms"
+      },
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist",
+        "genre": "genre",
+        "bpm": "bpm",
+        "added": "release_date"
+      }
+    },
+    "charts": {
+      "path": "/charts",
+      "paged": true,
+      "query": {
+        "is_edit": {
+          "nin": [
+            true
+          ]
+        },
+        "is_enabled": true,
+        "_sum_by": [
+          "id",
+          "song_id",
+          "difficulty_display",
+          "meter"
+        ],
+        "_sum": "play_count"
+      },
+      "fields": {
+        "id": "id",
+        "song": "song_id",
+        "difficulty": "difficulty_display",
+        "level": "meter"
+      }
+    },
+    "player": {
+      "path": "/players",
+      "query": {
+        "username": "{name}"
+      },
+      "queryById": {
+        "id": "{id}"
+      },
+      "fields": {
+        "id": "id",
+        "name": "username",
+        "private": "private"
+      }
+    },
+    "plays": {
+      "path": "/scores",
+      "paged": true,
+      "query": {
+        "gamer_id": "{player}",
+        "chart.is_edit": {
+          "nin": [
+            true
+          ]
+        },
+        "_group_by": "song_chart_id",
+        "_sum_by": [
+          "song_chart_id",
+          "cleared",
+          "grade",
+          "full_combo"
+        ],
+        "_sum": "score"
+      },
+      "fields": {
+        "chart": "song_chart_id",
+        "score": "sums.score",
+        "cleared": "cleared",
+        "grade": "grade",
+        "fullCombo": "full_combo",
+        "lamps": {
+          "clear": {
+            "path": "cleared",
+            "map": {
+              "true": "yes",
+              "false": "no"
+            }
+          },
+          "combo": {
+            "path": "full_combo",
+            "map": {
+              "true": "yes",
+              "false": "no"
+            }
+          }
+        }
+      }
+    },
+    "clears": {
+      "path": "/scores",
+      "paged": true,
+      "query": {
+        "gamer_id": "{player}",
+        "cleared": true,
+        "chart.is_edit": {
+          "nin": [
+            true
+          ]
+        },
+        "_group_by": "song_chart_id",
+        "_sum_by": [
+          "song_chart_id",
+          "grade",
+          "full_combo"
+        ],
+        "_sum": "score"
+      },
+      "fields": {
+        "chart": "song_chart_id",
+        "score": "sums.score",
+        "grade": "grade",
+        "fullCombo": "full_combo",
+        "lamps": {
+          "combo": {
+            "path": "full_combo",
+            "map": {
+              "true": "yes",
+              "false": "no"
+            }
+          }
+        }
+      },
+      "set": {
+        "cleared": true,
+        "lamps": {
+          "clear": "yes"
+        }
+      }
+    },
+    "probe": {
+      "path": "/scores",
+      "query": {
+        "score": 100000,
+        "_take": 1
+      },
+      "fields": {
+        "name": "gamer.username"
+      }
+    }
+  },
+  "check": {
+    "songs": 300,
+    "charts": 900,
+    "everyDifficulty": true
+  },
+  "defaultBacklog": "unplayed",
+  "ladders": {
+    "clear": [
+      {
+        "id": "no",
+        "name": "no clear"
+      },
+      {
+        "id": "yes",
+        "name": "clear"
+      }
+    ],
+    "combo": [
+      {
+        "id": "no",
+        "name": "no full combo"
+      },
+      {
+        "id": "yes",
+        "name": "full combo"
+      }
+    ]
+  },
+  "backlogs": {
+    "cleared": {
+      "ladder": "clear",
+      "atLeast": "yes"
+    },
+    "fullCombo": {
+      "ladder": "combo",
+      "atLeast": "yes"
+    },
+    "grade": {},
+    "score": {
+      "unit": "points",
+      "max": 100000
+    }
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "id": "asphyxia-museca",
+  "game": "museca",
+  "name": "Asphyxia CORE save file",
+  "credit": {
+    "text": "Tachi's seed files",
+    "url": "https://github.com/zkldi/Tachi",
+    "licence": {
+      "text": "Unlicense",
+      "url": "https://unlicense.org/"
+    }
+  },
+  "accent": {
+    "light": "#6a3d9a",
+    "dark": "#d7b3f2"
+  },
+  "file": {
+    "format": "nedb",
+    "name": "museca@asphyxia.db",
+    "note": "it is in the savedata folder beside Asphyxia CORE.",
+    "where": {
+      "collection": "scores",
+      "version": null
+    },
+    "player": "__refid",
+    "order": "createdAt.$$date",
+    "each": [
+      {
+        "path": "record.scores",
+        "as": "music"
+      },
+      {
+        "path": "music",
+        "as": "sheet"
+      }
+    ],
+    "names": {
+      "where": {
+        "collection": "profile"
+      },
+      "player": "__refid",
+      "name": "name"
+    }
+  },
+  "difficulties": [
+    "Green",
+    "Yellow",
+    "Red"
+  ],
+  "defaultDifficulty": "Red",
+  "requests": {
+    "songs": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/songs-museca.json",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist"
+      }
+    },
+    "charts": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-museca.json",
+      "fields": {
+        "id": "id",
+        "song": "songID",
+        "difficulty": "difficulty",
+        "level": "levelNum",
+        "gameId": "data.inGameID",
+        "slot": {
+          "path": "difficulty",
+          "map": {
+            "Green": 0,
+            "Yellow": 1,
+            "Red": 2
+          }
+        }
+      }
+    },
+    "plays": {
+      "fields": {
+        "gameId": "musicKey",
+        "slot": "sheetKey",
+        "score": "sheet.score"
+      }
+    }
+  },
+  "check": {
+    "songs": 207,
+    "charts": 621,
+    "everyDifficulty": true,
+    "left": {
+      "songs": 0,
+      "charts": 0,
+      "noSong": 0
+    }
+  },
+  "defaultBacklog": "unplayed",
+  "backlogs": {
+    "score": {
+      "unit": "points",
+      "max": 1000000
+    }
+  }
+}

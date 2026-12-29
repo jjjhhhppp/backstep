@@ -1,0 +1,160 @@
+{
+  "id": "monkeybusiness-ddr",
+  "game": "ddr",
+  "name": "MonkeyBusiness save file",
+  "credit": {"text":"Tachi's seed files","url":"https://github.com/zkldi/Tachi","licence":{"text":"Unlicense","url":"https://unlicense.org/"}},
+  "accent": {
+    "light": "#8a5200",
+    "dark": "#e9b558"
+  },
+  "file": {
+    "format": "tinydb",
+    "name": "db.json",
+    "note": "it is in the folder MonkeyBusiness runs from. singles and doubles are both read.",
+    "table": "ddr_scores_best",
+    "player": "ddr_id",
+    "names": { "table": "ddr_profile", "player": "ddr_id", "name": "version.20.common_dancername" }
+  },
+  "difficulties": [
+    "BEGINNER",
+    "BASIC",
+    "DIFFICULT",
+    "EXPERT",
+    "CHALLENGE",
+    "DP BASIC",
+    "DP DIFFICULT",
+    "DP EXPERT",
+    "DP CHALLENGE"
+  ],
+  "defaultDifficulty": "EXPERT",
+  "requests": {
+    "songs": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/songs-ddr.json",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist"
+      }
+    },
+    "charts": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-ddr-sp.json",
+      "fields": {
+        "id": "id",
+        "song": "songID",
+        "difficulty": "difficulty",
+        "level": "levelNum",
+        "gameId": "data.inGameID",
+        "slot": {
+          "path": "difficulty",
+          "map": {
+            "BEGINNER": 0,
+            "BASIC": 1,
+            "DIFFICULT": 2,
+            "EXPERT": 3,
+            "CHALLENGE": 4
+          }
+        }
+      },
+      "also": [
+        {
+          "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-ddr-dp.json",
+          "fields": {
+            "difficulty": {
+              "path": "difficulty",
+              "map": {
+                "BASIC": "DP BASIC",
+                "DIFFICULT": "DP DIFFICULT",
+                "EXPERT": "DP EXPERT",
+                "CHALLENGE": "DP CHALLENGE"
+              }
+            },
+            "slot": {
+              "path": "difficulty",
+              "map": {
+                "BASIC": 5,
+                "DIFFICULT": 6,
+                "EXPERT": 7,
+                "CHALLENGE": 8
+              }
+            }
+          }
+        }
+      ]
+    },
+    "plays": {
+      "fields": {
+        "gameId": "mcode",
+        "slot": "difficulty",
+        "score": "score",
+        "fullCombo": {
+          "path": "lamp",
+          "map": {
+            "6": false,
+            "7": true,
+            "8": true,
+            "9": true,
+            "10": true
+          }
+        },
+        "lamps": {
+          "combo": {
+            "path": "lamp",
+            "map": {
+              "6": "none",
+              "7": "good",
+              "8": "great",
+              "9": "perfect",
+              "10": "marvelous"
+            }
+          }
+        }
+      }
+    }
+  },
+  "check": {
+    "songs": 1400,
+    "charts": 10500,
+    "everyDifficulty": true,
+    "allCharts": true,
+    "left": {
+      "songs": 0,
+      "charts": 0,
+      "noSong": 0
+    }
+  },
+  "defaultBacklog": "unplayed",
+  "ladders": {
+    "combo": [
+      {
+        "id": "none",
+        "name": "no full combo"
+      },
+      {
+        "id": "good",
+        "name": "good full combo"
+      },
+      {
+        "id": "great",
+        "name": "great full combo"
+      },
+      {
+        "id": "perfect",
+        "name": "perfect full combo"
+      },
+      {
+        "id": "marvelous",
+        "name": "marvelous full combo"
+      }
+    ]
+  },
+  "backlogs": {
+    "fullCombo": {
+      "ladder": "combo",
+      "atLeast": "good"
+    },
+    "score": {
+      "unit": "points",
+      "max": 1000000
+    }
+  }
+}

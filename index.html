@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>backstep</title>
+<style>
+/* our own look: calm, light and dark follow the system; a game brings at most one accent colour */
+:root {
+  color-scheme: light dark;
+  --bg: #121418; --surface: #1b1e24; --raised: #262a32; --fg: #e6e7ea; --muted: #a9aeb7; --line: #3a3f4a;
+  --link: #a8c7fa; --failed: #ff9a94; --cleared: #a8c7fa; --fc: #f2c94c;
+  --accent: var(--accent-dark, #c9ccd3); --on-accent: var(--on-accent-dark, #000);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f4f4f1; --surface: #ffffff; --raised: #ebedef; --fg: #1c1e22; --muted: #50555d; --line: #cfd3d8;
+    --link: #1a56b0; --failed: #b3261e; --cleared: #1a56b0; --fc: #6f5200;
+    --accent: var(--accent-light, #3d4450); --on-accent: var(--on-accent-light, #fff);
+  }
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--fg);
+  background: var(--bg);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+body { display: flex; flex-direction: column; }
+header { box-sizing: border-box; width: 100%; max-width: 72rem; margin: 0 auto; padding: 1.75rem 1rem 1.25rem; }
+header .title { font-size: 1.6rem; font-weight: 700; display: flex; align-items: baseline; gap: .75rem; }
+.hint { color: var(--muted); margin: .75rem 0 0; }
+.games { display: flex; flex-wrap: wrap; gap: .75rem; }
+.game { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; box-sizing: border-box; padding: .7rem 1.1rem;
+  min-width: 12rem; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); cursor: pointer; font-weight: 600; }
+.game input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.game::before { content: ""; width: .9rem; height: .9rem; border-radius: 50%; border: 2px solid var(--muted); flex: none; box-sizing: border-box; }
+.game:hover { border-color: var(--link); }
+.game:has(input:focus-visible) { outline: 2px solid var(--link); outline-offset: 2px; }
+.game:has(input:checked) { border: 2px solid var(--accent); padding: calc(.7rem - 1px) calc(1.1rem - 1px); }
+.game:has(input:checked)::before { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 2px var(--raised); }
+.game:has(input:disabled) { opacity: .6; cursor: default; }
+.sources { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+.source { flex: 1 1 20rem; min-width: 0; }
+.source .credit { margin: .4rem 0 0; color: var(--muted); font-size: .9rem; }
+.source .credit:empty, #gamenote:empty, #sourcenote:empty, #intro:empty { display: none; }
+#gamenote, #sourcenote { margin-top: .75rem; }
+#game { font-size: .95rem; font-weight: normal; color: var(--muted); padding-left: .75rem; border-left: 3px solid var(--accent); }
+[hidden] { display: none !important; }
+#game:empty { display: none; }
+.badge img { image-rendering: pixelated; vertical-align: middle; }
+main { box-sizing: border-box; width: 100%; max-width: 72rem; margin: 0 auto 1.5rem; padding: 0 1rem; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 1.25rem; }
+h2 { margin-top: 0; font-size: 1.1rem; font-weight: 600; }
+a, button.link { color: var(--link); }
+.btn { display: inline-block; padding: .4rem 1rem; border-radius: 6px; background: var(--accent); color: var(--on-accent); text-decoration: none; font-weight: 600; }
+small { color: var(--muted); }
+form, .bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .75rem; }
+input, select { font: inherit; font-size: 16px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: .3rem .6rem; }
+input.lvl { width: 6.5em; }
+input.score { width: 8.5em; }
+button { font: inherit; font-size: 16px; border: 0; cursor: pointer; }
+button.sort, button.link { background: none; color: inherit; padding: 0; font-weight: 600; }
+button.link { color: var(--link); text-decoration: underline; font-weight: normal; }
+button.sort { width: 100%; text-align: left; white-space: nowrap; }
+footer button.link { font-size: inherit; }
+:focus-visible, .tab:has(input:focus-visible) { outline: 2px solid var(--link); outline-offset: 1px; }
+#status { min-height: 1.5em; color: var(--muted); }
+section > p:first-child { margin-top: 0; }
+#notifystatus { flex-basis: 100%; color: var(--muted); font-size: .95rem; }
+#status:empty { display: none; }
+#fresh, #comp, #blnote, #filecounts { color: var(--muted); font-size: .95rem; }
+#filecounts:empty { display: none; }
+#filebox .hint { margin: 0 0 .75rem; }
+#comp { margin-bottom: .5rem; }
+#tabs, #modes { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0 0 .75rem; border-bottom: 1px solid var(--line); }
+.tab { display: block; padding: .35rem .8rem; cursor: pointer; border-radius: 6px 6px 0 0; position: relative; border-bottom: 3px solid transparent; }
+.tab input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.tab:has(input:checked) { background: var(--raised); border-bottom-color: var(--accent); font-weight: 600; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--line); }
+th { white-space: nowrap; }
+th[aria-sort=ascending] button:after { content: " \25b2"; }
+th[aria-sort=descending] button:after { content: " \25bc"; }
+td.nw { white-space: nowrap; }
+tbody tr:hover { background: var(--raised); }
+tr.picked { outline: 2px solid var(--accent); background: var(--raised); }
+tr.lamp-failed td[data-label="Lamp"] { color: var(--failed); }
+tr.lamp-cleared td[data-label="Lamp"] { color: var(--cleared); }
+tr.lamp-fc td[data-label="Lamp"] { color: var(--fc); }
+tr.lamp-unplayed td[data-label="Lamp"], tr.lamp-played td[data-label="Lamp"] { color: var(--muted); }
+details#more { margin-bottom: .75rem; }
+details#more summary { cursor: pointer; padding: .3rem 0; }
+label.also { white-space: nowrap; }
+.btn.small { padding: .3rem .8rem; font-weight: normal; }
+span.yt { display: inline-flex; gap: .4rem; margin-left: .6rem; white-space: nowrap; }
+a.ytlink { font-size: .8rem; border: 1px solid var(--line); border-radius: 6px; padding: .05rem .4rem; text-decoration: none; }
+#q { flex: 1 1 16rem; max-width: 32rem; }
+footer { box-sizing: border-box; width: 100%; max-width: 72rem; margin: 0 auto 2rem; padding: 0 1rem; color: var(--muted); font-size: .9rem; text-align: center; }
+@media (pointer: coarse), (max-width: 1024px) {
+  .tab, button, input:not([type=checkbox]):not([type=radio]), select, summary, a.ytlink { min-height: 44px; box-sizing: border-box; }
+  .bar label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; }
+  .tab, a.ytlink { display: inline-flex; align-items: center; }
+  a.ytlink { padding: 0 .7rem; }
+  summary { display: flex; align-items: center; }
+}
+@media (max-width: 700px) {
+  header { padding: 1.25rem .5rem 1rem; }
+  main { padding: 0 .5rem; }
+  section { padding: .75rem; }
+  #tabs, #modes { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .tab { flex: none; }
+  form input, .bar input:not(.lvl):not(.score):not([type=checkbox]), .bar select { flex: 1 1 12rem; min-width: 0; }
+}
+#sortsel { display: none; }
+@media (max-width: 600px) {
+  #sortsel { display: block; }
+  table, tbody { display: block; width: 100%; }
+  thead { display: none; }
+  tbody tr { display: block; border-bottom: 1px solid var(--line); padding: .5rem .25rem; }
+  td { display: flex; justify-content: space-between; gap: 1rem; padding: .1rem .25rem; border: 0; }
+  td:before { content: attr(data-label); color: var(--muted); flex: none; }
+  td[data-label="Song Title"] { font-weight: 600; font-size: 1.05rem; flex-wrap: wrap; justify-content: flex-start; gap: .25rem .5rem; }
+  td[data-label="Song Title"]:before { display: none; }
+  span.yt { margin-left: 0; flex-basis: 100%; font-weight: normal; }
+  .tablewrap { overflow-x: visible; }
+  td:empty { display: none; }
+}
+</style>
+<script src="src/fallback.js"></script>
+</head>
+<body>
+<header>
+<div class="title">backstep <span id="game"></span></div>
+</header>
+<main>
+<section id="choose">
+<div id="games" class="games" role="radiogroup" aria-label="game"></div>
+<div id="gamenote" role="status"></div>
+</section>
+<section id="choosesource" hidden>
+<div id="sources" class="sources" role="radiogroup" aria-label="source"></div>
+<div id="sourcenote" role="status"></div>
+</section>
+<section id="search" hidden>
+<p id="intro"></p>
+<div id="modes" role="radiogroup" aria-label="mode" hidden></div>
+<form id="form">
+<input id="who" placeholder="player name or id" aria-label="player name or id" autocomplete="off">
+<button class="btn" type="submit">show</button>
+</form>
+<div id="filebox" hidden>
+<div class="bar"><input type="file" id="file" aria-label="save file"> <select id="fileplayer" aria-label="player in the file" hidden></select></div>
+<p id="filenote" class="hint"></p>
+</div>
+<div id="status" role="status"></div>
+<div id="filecounts"></div>
+<div id="fresh" hidden><span id="updated"></span> <button type="button" class="link" id="refresh">read again</button></div>
+<div class="bar" id="notifybar" hidden><label><input type="checkbox" id="notify"> <span id="notifylabel">notifications</span></label> <span id="notifystatus"><span id="notifystate" role="status" aria-live="polite"></span><span id="notifytime"></span></span></div>
+</section>
+<section id="list" hidden>
+<h2 id="head">charts</h2>
+<div id="tabs" role="radiogroup" aria-label="difficulty"></div>
+<div id="comp"></div>
+<div id="blnote"></div>
+<div class="bar">
+<input id="q" type="search" placeholder="search title, artist, genre" aria-label="search">
+<select id="sortsel" aria-label="sort by">
+<option value="title:asc">title, a to z</option>
+<option value="artist:asc">artist, a to z</option>
+<option value="level:asc">level, low first</option>
+<option value="level:desc">level, high first</option>
+<option value="score:desc">best score, high first</option>
+<option value="score:asc">best score, low first</option>
+<option value="grade:asc">grade, best first</option>
+<option value="bpm:desc">bpm, fastest first</option>
+<option value="genre:asc">genre, a to z</option>
+<option value="added:desc">newest first</option>
+<option value="added:asc">oldest first</option>
+</select>
+</div>
+<details id="more">
+<summary>filters, export, random pick</summary>
+<div class="bar">
+<select id="backlog" aria-label="backlog"></select>
+<select id="below" aria-label="below" hidden></select>
+<input id="bscore" class="score" type="number" min="0" placeholder="below score" hidden>
+<select id="among" aria-label="among" hidden></select>
+</div>
+<div class="bar">
+<select id="view" aria-label="show">
+<option value="backlog">the backlog</option>
+<option value="all">all charts</option>
+</select>
+<input id="lo" class="lvl" type="number" min="1" placeholder="min lvl">
+<input id="hi" class="lvl" type="number" min="1" placeholder="max lvl">
+</div>
+<div class="bar"><button type="button" class="btn small" id="pick">pick one at random</button> <span id="picked" role="status"></span></div>
+<div class="bar">
+<input id="smin" class="score" type="number" min="0" placeholder="min score">
+<input id="smax" class="score" type="number" min="0" placeholder="max score">
+</div>
+<div class="bar" id="also"><span>show together with:</span></div>
+<div class="bar"><button type="button" class="btn small" id="forget">forget saved data</button></div>
+<div class="bar"><span>export this list:</span> <button type="button" class="btn small" id="csv">csv</button> <button type="button" class="btn small" id="json">json</button></div>
+</details>
+<div class="tablewrap">
+<table>
+<thead id="thead"></thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+</section>
+</main>
+<footer>
+<p class="badge"><a href="https://lucid.gay/"><img src="https://lucid.gay/lucid_88x31.png" data-fb="img/lucid_88x31.png" alt="lucid.gay" width="88" height="31"></a></p>
+</footer>
+<script src="src/errors.js"></script>
+<script src="src/storage.js"></script>
+<script src="src/net.js"></script>
+<script src="src/model.js"></script>
+<script src="src/filters.js"></script>
+<script src="src/words.js"></script>
+<script src="src/live.js"></script>
+<script src="src/load.js"></script>
+<script src="src/draw.js"></script>
+<script src="src/notify.js"></script>
+<script src="src/page.js"></script>
+<script src="src/steps.js"></script>
+<script src="src/localfile.js"></script>
+<script src="src/source.js"></script>
+<script>
+backstep.boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+{
+  "id": "monkeybusiness-sdvx",
+  "game": "sdvx",
+  "name": "MonkeyBusiness save file",
+  "credit": {
+    "text": "Tachi's seed files",
+    "url": "https://github.com/zkldi/Tachi",
+    "licence": {
+      "text": "Unlicense",
+      "url": "https://unlicense.org/"
+    }
+  },
+  "accent": {
+    "light": "#00696f",
+    "dark": "#6fd3cf"
+  },
+  "file": {
+    "format": "tinydb",
+    "name": "db.json",
+    "note": "it is in the folder MonkeyBusiness runs from. the chart list has 13 NBL charts that the save has no type for, so they are left out.",
+    "table": "sdvx_scores_best",
+    "player": "sdvx_id",
+    "names": {
+      "table": "sdvx_scores_best",
+      "player": "sdvx_id",
+      "name": "name"
+    }
+  },
+  "difficulties": [
+    "NOV",
+    "ADV",
+    "EXH",
+    "INF",
+    "GRV",
+    "HVN",
+    "VVD",
+    "XCD",
+    "MXM",
+    "ULT"
+  ],
+  "defaultDifficulty": "EXH",
+  "requests": {
+    "songs": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/songs-sdvx.json",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist"
+      }
+    },
+    "charts": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-sdvx.json",
+      "fields": {
+        "id": "id",
+        "song": "songID",
+        "difficulty": "difficulty",
+        "level": "levelNum",
+        "gameId": "data.inGameID",
+        "slot": {
+          "path": "difficulty",
+          "map": {
+            "NOV": 0,
+            "ADV": 1,
+            "EXH": 2,
+            "INF": 3,
+            "GRV": 3,
+            "HVN": 3,
+            "VVD": 3,
+            "XCD": 3,
+            "MXM": 4,
+            "ULT": 5
+          }
+        }
+      }
+    },
+    "plays": {
+      "fields": {
+        "gameId": "music_id",
+        "slot": "music_type",
+        "score": "score"
+      }
+    }
+  },
+  "check": {
+    "songs": 2374,
+    "charts": 8847,
+    "everyDifficulty": true,
+    "left": {
+      "songs": 0,
+      "charts": 0,
+      "noSong": 0
+    }
+  },
+  "defaultBacklog": "unplayed",
+  "backlogs": {
+    "score": {
+      "unit": "points",
+      "max": 10000000
+    }
+  }
+}

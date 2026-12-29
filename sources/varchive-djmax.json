@@ -1,0 +1,131 @@
+{
+  "id": "varchive-djmax",
+  "game": "djmax",
+  "name": "V-ARCHIVE",
+  "credit": {"text":"V-ARCHIVE","url":"https://v-archive.net"},
+  "accent": {
+    "light": "#8a4b00",
+    "dark": "#f2b866"
+  },
+  "base": "https://v-archive.net",
+  "encode": "params",
+  "modes": [
+    {
+      "id": "4",
+      "name": "4B"
+    },
+    {
+      "id": "5",
+      "name": "5B"
+    },
+    {
+      "id": "6",
+      "name": "6B"
+    },
+    {
+      "id": "8",
+      "name": "8B"
+    }
+  ],
+  "difficulties": [
+    "NM",
+    "HD",
+    "MX",
+    "SC"
+  ],
+  "defaultDifficulty": "SC",
+  "playsInCharts": true,
+  "live": {
+    "method": "poll",
+    "minutes": 30
+  },
+  "requests": {
+    "songs": {
+      "url": "https://v-archive.net/db/v2/songs.json",
+      "fields": {
+        "id": "title",
+        "title": "name",
+        "artist": "composer"
+      }
+    },
+    "charts": {
+      "from": "songs",
+      "nested": "patterns.{modeName}",
+      "fields": {
+        "song": "song.title",
+        "difficulty": "key",
+        "level": "chart.level",
+        "gameId": "song.title",
+        "slot": "key"
+      }
+    },
+    "player": {
+      "from": "plays",
+      "fields": {
+        "id": "nickname",
+        "name": "nickname"
+      }
+    },
+    "plays": {
+      "path": "/api/v2/archive/{player}/button/{mode}",
+      "list": "records",
+      "absent": {
+        "status": 404,
+        "field": "message",
+        "has": [
+          "유저를 찾을 수 없습니다"
+        ]
+      },
+      "fields": {
+        "gameId": "title",
+        "slot": "pattern",
+        "score": "score",
+        "fullCombo": "maxCombo",
+        "lamps": {
+          "combo": {
+            "path": "maxCombo",
+            "map": {
+              "false": "none",
+              "true": "max"
+            }
+          }
+        }
+      }
+    },
+    "clears": {
+      "from": "plays",
+      "keep": {
+        "cleared": true
+      }
+    }
+  },
+  "check": {
+    "songs": 800,
+    "charts": 3000,
+    "everyDifficulty": true,
+    "noPlayer": "backstep-check-no-such-player"
+  },
+  "defaultBacklog": "unplayed",
+  "ladders": {
+    "combo": [
+      {
+        "id": "none",
+        "name": "no max combo"
+      },
+      {
+        "id": "max",
+        "name": "max combo"
+      }
+    ]
+  },
+  "backlogs": {
+    "fullCombo": {
+      "ladder": "combo",
+      "atLeast": "max"
+    },
+    "score": {
+      "unit": "percent",
+      "max": 100
+    }
+  }
+}

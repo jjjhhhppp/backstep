@@ -1,0 +1,126 @@
+{
+  "id": "asphyxia-popn",
+  "game": "popn",
+  "name": "Asphyxia CORE save file",
+  "credit": {
+    "text": "Tachi's seed files",
+    "url": "https://github.com/zkldi/Tachi",
+    "licence": {
+      "text": "Unlicense",
+      "url": "https://unlicense.org/"
+    }
+  },
+  "accent": {
+    "light": "#a8321e",
+    "dark": "#f4a08f"
+  },
+  "file": {
+    "format": "nedb",
+    "name": "popn@asphyxia.db",
+    "note": "it is in the savedata folder beside Asphyxia CORE. scores of pop'n music 19 (tune street) are not read.",
+    "where": {
+      "collection": "scores",
+      "version": [
+        "v20",
+        "v21",
+        "v22",
+        "v23",
+        "v24",
+        "v25",
+        "v26",
+        "v27"
+      ]
+    },
+    "player": "__refid",
+    "order": "createdAt.$$date",
+    "each": [
+      {
+        "path": "record.scores",
+        "as": "play",
+        "split": {
+          "by": ":",
+          "into": [
+            "music",
+            "sheet"
+          ]
+        }
+      }
+    ],
+    "names": {
+      "where": {
+        "collection": "profile"
+      },
+      "player": "__refid",
+      "name": "name"
+    }
+  },
+  "difficulties": [
+    "Easy",
+    "Normal",
+    "Hyper",
+    "EX"
+  ],
+  "defaultDifficulty": "Hyper",
+  "requests": {
+    "songs": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/songs-popn.json",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist"
+      }
+    },
+    "charts": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-popn.json",
+      "fields": {
+        "id": "id",
+        "song": "songID",
+        "difficulty": "difficulty",
+        "level": "levelNum",
+        "gameId": "data.inGameID",
+        "slot": {
+          "path": "difficulty",
+          "map": {
+            "Easy": 0,
+            "Normal": 1,
+            "Hyper": 2,
+            "EX": 3
+          }
+        }
+      }
+    },
+    "plays": {
+      "fields": {
+        "gameId": "playParts.music",
+        "slot": {
+          "path": "playParts.sheet",
+          "map": {
+            "0": 0,
+            "1": 1,
+            "2": 2,
+            "3": 3
+          }
+        },
+        "score": "play.score"
+      }
+    }
+  },
+  "check": {
+    "songs": 1991,
+    "charts": 6921,
+    "everyDifficulty": true,
+    "allCharts": true,
+    "left": {
+      "songs": 0,
+      "charts": 0,
+      "noSong": 0
+    }
+  },
+  "defaultBacklog": "unplayed",
+  "backlogs": {
+    "score": {
+      "unit": "points",
+      "max": 100000
+    }
+  }
+}

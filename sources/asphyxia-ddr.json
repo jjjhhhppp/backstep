@@ -1,0 +1,112 @@
+{
+  "id": "asphyxia-ddr",
+  "game": "ddr",
+  "name": "Asphyxia CORE save file",
+  "credit": {"text":"Tachi's seed files","url":"https://github.com/zkldi/Tachi","licence":{"text":"Unlicense","url":"https://unlicense.org/"}},
+  "accent": {
+    "light": "#8a5200",
+    "dark": "#e9b558"
+  },
+  "file": {
+    "format": "nedb",
+    "name": "ddr@asphyxia.db",
+    "note": "it is in the savedata folder beside Asphyxia CORE. singles and doubles are both read.",
+    "where": {
+      "collection": "score",
+      "musicId": null,
+      "mid": null
+    },
+    "player": "__refid",
+    "order": "createdAt.$$date"
+  },
+  "difficulties": [
+    "BEGINNER",
+    "BASIC",
+    "DIFFICULT",
+    "EXPERT",
+    "CHALLENGE",
+    "DP BASIC",
+    "DP DIFFICULT",
+    "DP EXPERT",
+    "DP CHALLENGE"
+  ],
+  "defaultDifficulty": "EXPERT",
+  "requests": {
+    "songs": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/songs-ddr.json",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist"
+      }
+    },
+    "charts": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-ddr-sp.json",
+      "fields": {
+        "id": "id",
+        "song": "songID",
+        "difficulty": "difficulty",
+        "level": "levelNum",
+        "gameId": "data.inGameID",
+        "slot": {
+          "path": "difficulty",
+          "map": {
+            "BEGINNER": 0,
+            "BASIC": 1,
+            "DIFFICULT": 2,
+            "EXPERT": 3,
+            "CHALLENGE": 4
+          }
+        }
+      },
+      "also": [
+        {
+          "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-ddr-dp.json",
+          "fields": {
+            "difficulty": {
+              "path": "difficulty",
+              "map": {
+                "BASIC": "DP BASIC",
+                "DIFFICULT": "DP DIFFICULT",
+                "EXPERT": "DP EXPERT",
+                "CHALLENGE": "DP CHALLENGE"
+              }
+            },
+            "slot": {
+              "path": "difficulty",
+              "map": {
+                "BASIC": 5,
+                "DIFFICULT": 6,
+                "EXPERT": 7,
+                "CHALLENGE": 8
+              }
+            }
+          }
+        }
+      ]
+    },
+    "plays": {
+      "fields": {
+        "gameId": "songId",
+        "slot": "difficulty"
+      }
+    }
+  },
+  "check": {
+    "songs": 1400,
+    "charts": 10500,
+    "everyDifficulty": true,
+    "allCharts": true,
+    "left": {
+      "songs": 0,
+      "charts": 0,
+      "noSong": 0
+    }
+  },
+  "defaultBacklog": "unplayed",
+  "backlogs": {
+    "unplayed": {
+      "note": "this save keeps the last play of each chart, not the best, so played or not is all that is read from it."
+    }
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "id": "aquadx-ongeki",
+  "game": "ongeki",
+  "name": "AquaDX",
+  "credit": {
+    "text": "AquaDX",
+    "url": "https://aquadx.net",
+    "licence": {
+      "text": "CC BY-NC-SA 4.0",
+      "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+    }
+  },
+  "accent": {
+    "light": "#00657a",
+    "dark": "#6cc7dc"
+  },
+  "base": "https://aquadx.net",
+  "encode": "params",
+  "difficulties": [
+    "BASIC",
+    "ADVANCED",
+    "EXPERT",
+    "MASTER",
+    "Re:MASTER",
+    "LUNATIC"
+  ],
+  "defaultDifficulty": "MASTER",
+  "playsInCharts": true,
+  "grades": [
+    {
+      "id": "SSS+",
+      "name": "SSS+"
+    },
+    {
+      "id": "SSS",
+      "name": "SSS"
+    },
+    {
+      "id": "SS",
+      "name": "SS"
+    },
+    {
+      "id": "S",
+      "name": "S"
+    },
+    {
+      "id": "AAA",
+      "name": "AAA"
+    },
+    {
+      "id": "AA",
+      "name": "AA"
+    },
+    {
+      "id": "A",
+      "name": "A"
+    },
+    {
+      "id": "BBB",
+      "name": "BBB"
+    },
+    {
+      "id": "BB",
+      "name": "BB"
+    },
+    {
+      "id": "B",
+      "name": "B"
+    },
+    {
+      "id": "C",
+      "name": "C"
+    },
+    {
+      "id": "D",
+      "name": "D"
+    }
+  ],
+  "live": {
+    "method": "poll",
+    "minutes": 30
+  },
+  "requests": {
+    "songs": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/songs-ongeki.json",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist",
+        "genre": "data.genre"
+      }
+    },
+    "charts": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-ongeki.json",
+      "fields": {
+        "id": "id",
+        "song": "songID",
+        "difficulty": "difficulty",
+        "level": "levelNum",
+        "gameId": "data.inGameID",
+        "slot": {
+          "path": "difficulty",
+          "map": {
+            "BASIC": 0,
+            "ADVANCED": 1,
+            "EXPERT": 2,
+            "MASTER": 3,
+            "Re:MASTER": 10,
+            "LUNATIC": 10
+          }
+        }
+      }
+    },
+    "player": {
+      "path": "/aqua/api/v2/game/ongeki/user-summary",
+      "query": {
+        "username": "{name}"
+      },
+      "single": true,
+      "absent": {
+        "status": 404,
+        "has": [
+          "User not found"
+        ]
+      },
+      "fields": {
+        "id": "aquaUser.username",
+        "name": "name"
+      }
+    },
+    "plays": {
+      "method": "POST",
+      "path": "/aqua/api/v2/game/ongeki/user-music-from-list",
+      "query": {
+        "username": "{player}"
+      },
+      "body": "{gameIds}",
+      "absent": {
+        "status": 404,
+        "has": [
+          "User not found"
+        ]
+      },
+      "fields": {
+        "gameId": "musicId",
+        "slot": "level",
+        "score": "techScoreMax",
+        "grade": {
+          "path": "techScoreMax",
+          "steps": [
+            {
+              "min": 1007500,
+              "id": "SSS+"
+            },
+            {
+              "min": 1000000,
+              "id": "SSS"
+            },
+            {
+              "min": 990000,
+              "id": "SS"
+            },
+            {
+              "min": 970000,
+              "id": "S"
+            },
+            {
+              "min": 940000,
+              "id": "AAA"
+            },
+            {
+              "min": 900000,
+              "id": "AA"
+            },
+            {
+              "min": 850000,
+              "id": "A"
+            },
+            {
+              "min": 800000,
+              "id": "BBB"
+            },
+            {
+              "min": 750000,
+              "id": "BB"
+            },
+            {
+              "min": 700000,
+              "id": "B"
+            },
+            {
+              "min": 500000,
+              "id": "C"
+            },
+            {
+              "min": 0,
+              "id": "D"
+            }
+          ]
+        },
+        "fullCombo": "isFullCombo",
+        "lamps": {
+          "combo": {
+            "path": "isFullCombo",
+            "map": {
+              "false": "none",
+              "true": "fc"
+            }
+          },
+          "break": {
+            "path": "isAllBreake",
+            "map": {
+              "false": "none",
+              "true": "ab"
+            }
+          }
+        }
+      }
+    },
+    "clears": {
+      "from": "plays",
+      "keep": {
+        "cleared": true
+      }
+    }
+  },
+  "check": {
+    "songs": 1200,
+    "charts": 4800,
+    "everyDifficulty": true,
+    "left": {
+      "songs": 0,
+      "charts": 0,
+      "noSong": 0
+    },
+    "noPlayer": "backstep-check-no-such-player"
+  },
+  "defaultBacklog": "unplayed",
+  "ladders": {
+    "combo": [
+      {
+        "id": "none",
+        "name": "none"
+      },
+      {
+        "id": "fc",
+        "name": "full combo"
+      }
+    ],
+    "break": [
+      {
+        "id": "none",
+        "name": "none"
+      },
+      {
+        "id": "ab",
+        "name": "all break"
+      }
+    ]
+  },
+  "backlogs": {
+    "fullCombo": {
+      "ladder": "combo",
+      "atLeast": "fc"
+    },
+    "perfect": {
+      "ladder": "break",
+      "atLeast": "ab"
+    },
+    "grade": {},
+    "score": {
+      "unit": "points",
+      "max": 1010000
+    }
+  }
+}

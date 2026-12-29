@@ -1,0 +1,14 @@
+[
+  { "id": "smx", "name": "StepManiaX", "sources": ["smx-api"] },
+  { "id": "sdvx", "name": "SOUND VOLTEX", "sources": ["tachi-sdvx", "asphyxia-sdvx", "monkeybusiness-sdvx"] },
+  { "id": "maimaidx", "name": "maimai DX", "sources": ["aquadx-maimaidx", "aquadx-export-maimaidx"] },
+  { "id": "chunithm", "name": "CHUNITHM", "sources": ["aquadx-chunithm", "aquadx-export-chunithm"] },
+  { "id": "djmax", "name": "DJMAX RESPECT V", "sources": ["varchive-djmax"] },
+  { "id": "ddr", "name": "DanceDanceRevolution", "sources": ["asphyxia-ddr", "monkeybusiness-ddr"] },
+  { "id": "jubeat", "name": "jubeat", "sources": ["asphyxia-jubeat"] },
+  { "id": "popn", "name": "pop'n music", "sources": ["asphyxia-popn"] },
+  { "id": "museca", "name": "MÚSECA", "sources": ["asphyxia-museca"] },
+  { "id": "iidx", "name": "beatmania IIDX", "sources": ["asphyxia-iidx", "monkeybusiness-iidx"] },
+  { "id": "gitadora", "name": "GITADORA", "sources": ["asphyxia-gitadora", "monkeybusiness-gitadora"] },
+  { "id": "ongeki", "name": "O.N.G.E.K.I.", "sources": ["aquadx-ongeki", "aquadx-export-ongeki"] }
+]

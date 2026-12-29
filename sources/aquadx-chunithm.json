@@ -1,0 +1,166 @@
+{
+  "id": "aquadx-chunithm",
+  "game": "chunithm",
+  "name": "AquaDX",
+  "credit": {"text":"AquaDX","url":"https://aquadx.net","licence":{"text":"CC BY-NC-SA 4.0","url":"https://creativecommons.org/licenses/by-nc-sa/4.0/"}},
+  "accent": {
+    "light": "#00657a",
+    "dark": "#6cc7dc"
+  },
+  "base": "https://aquadx.net",
+  "encode": "params",
+  "difficulties": [
+    "BASIC",
+    "ADVANCED",
+    "EXPERT",
+    "MASTER",
+    "ULTIMA"
+  ],
+  "defaultDifficulty": "MASTER",
+  "playsInCharts": true,
+  "live": {
+    "method": "poll",
+    "minutes": 30
+  },
+  "requests": {
+    "songs": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/songs-chunithm.json",
+      "fields": {
+        "id": "id",
+        "title": "title",
+        "artist": "artist",
+        "genre": "data.genre"
+      }
+    },
+    "charts": {
+      "url": "https://raw.githubusercontent.com/zkldi/Tachi/d1df6a7e81aba862f5de953fef33084cf885a62d/db/seeds/charts-chunithm.json",
+      "fields": {
+        "id": "id",
+        "song": "songID",
+        "difficulty": "difficulty",
+        "level": "levelNum",
+        "gameId": "data.inGameID",
+        "slot": {
+          "path": "difficulty",
+          "map": {
+            "BASIC": 0,
+            "ADVANCED": 1,
+            "EXPERT": 2,
+            "MASTER": 3,
+            "ULTIMA": 4
+          }
+        }
+      }
+    },
+    "player": {
+      "path": "/aqua/api/v2/game/chu3/user-summary",
+      "query": {
+        "username": "{name}"
+      },
+      "single": true,
+      "absent": {
+        "status": 404,
+        "has": [
+          "User not found"
+        ],
+        "noScores": [
+          "Game data not found"
+        ]
+      },
+      "fields": {
+        "id": "aquaUser.username",
+        "name": "name"
+      }
+    },
+    "plays": {
+      "method": "POST",
+      "path": "/aqua/api/v2/game/chu3/user-music-from-list",
+      "query": {
+        "username": "{player}"
+      },
+      "body": "{gameIds}",
+      "absent": {
+        "status": 404,
+        "has": [
+          "User not found"
+        ]
+      },
+      "fields": {
+        "gameId": "musicId",
+        "slot": "level",
+        "score": "scoreMax",
+        "fullCombo": "isFullCombo",
+        "lamps": {
+          "combo": {
+            "path": "isFullCombo",
+            "map": {
+              "false": "none",
+              "true": "fc"
+            }
+          },
+          "justice": {
+            "path": "isAllJustice",
+            "map": {
+              "false": "none",
+              "true": "aj"
+            }
+          }
+        }
+      }
+    },
+    "clears": {
+      "from": "plays",
+      "keep": {
+        "cleared": true
+      }
+    }
+  },
+  "check": {
+    "songs": 1800,
+    "charts": 7500,
+    "everyDifficulty": true,
+    "left": {
+      "songs": 0,
+      "charts": 0,
+      "noSong": 0
+    },
+    "noPlayer": "backstep-check-no-such-player"
+  },
+  "defaultBacklog": "unplayed",
+  "ladders": {
+    "combo": [
+      {
+        "id": "none",
+        "name": "none"
+      },
+      {
+        "id": "fc",
+        "name": "full combo"
+      }
+    ],
+    "justice": [
+      {
+        "id": "none",
+        "name": "none"
+      },
+      {
+        "id": "aj",
+        "name": "all justice"
+      }
+    ]
+  },
+  "backlogs": {
+    "fullCombo": {
+      "ladder": "combo",
+      "atLeast": "fc"
+    },
+    "perfect": {
+      "ladder": "justice",
+      "atLeast": "aj"
+    },
+    "score": {
+      "unit": "points",
+      "max": 1010000
+    }
+  }
+}
