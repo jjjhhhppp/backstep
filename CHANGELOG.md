@@ -9,6 +9,7 @@ first version.
 - the backlog is a choice of what the game declares: not played yet (the default), not cleared yet, no full combo yet, no perfect yet, below a grade, below a score; a level filter works with any of them. each type but not played yet can count all charts, played charts only or cleared charts only (not cleared yet: all or played only). the choice is in the address, so a link opens the same list, and is never stored in the browser
 - filters: level, score, other difficulties shown together; a random pick from the list
 - csv and json export of the list shown
+- hide a whole song from the backlog, every difficulty and mode, with the button on its row. "hidden songs" lists them to show again, and "forget saved data" clears them
 - the view is kept in the address, so a link opens the same list
 - lists and scores are cached in the browser; offline, the last list stays with its time
 - new scores show up while the page is open: over StepManiaX's live connection, and by a read every 15 or 30 minutes for the other games

@@ -82,7 +82,7 @@
   // always written, empty values and the default view and sort are left out. mode: for a source with modes
   // ([{id, name}]), the one the address names, else its first; '' for a source without
   var STATE = ['game', 'source', 'mode', 'player', 'kind', 'also', 'view', 'q', 'lo', 'hi', 'smin', 'smax', 'backlog', 'among', 'below', 'bscore', 'sort', 'desc'];
-  var VIEW_NAMES = ['backlog', 'all'];
+  var VIEW_NAMES = ['backlog', 'all', 'hidden'];
   var SORT_KEYS = ['difficulty', 'title', 'artist', 'level', 'lamp', 'score', 'grade', 'bpm', 'genre', 'added'];
 
   function readState(h, kinds, def, modes) {

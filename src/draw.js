@@ -23,7 +23,11 @@
     toCsv = bs.toCsv,
     toJson = bs.toJson,
     searchUrl = bs.searchUrl,
-    pageParts = bs.pageParts;
+    pageParts = bs.pageParts,
+    hidden = bs.hidden,
+    hideSet = bs.hideSet,
+    isHidden = bs.isHidden,
+    hideLine = bs.hideLine;
 
   var COLS = [
     { key: 'difficulty', label: 'Chart', cls: 'nw', combined: true },
@@ -37,7 +41,8 @@
     { key: 'genre', label: 'Genre' },
     { key: 'added', label: 'Released', cls: 'nw' }
   ];
-  var VIEWS = { backlog: null, all: LAMPS }; // backlog: the picked one (ui.bl)
+  // backlog: the picked one (ui.bl); hidden: the hidden songs' charts
+  var VIEWS = { backlog: null, all: LAMPS, hidden: LAMPS };
   var EXPORT_COLS = ['difficulty', 'title', 'artist', 'level', 'lamp', 'score', 'grade', 'bpm', 'genre', 'added'];
 
   function byId(id) { return document.getElementById(id); }
@@ -86,11 +91,12 @@
   }
 
   // the tab counts, the heading, the column headers and the completion line
-  function drawHead(ui, have, view, combined) {
+  function drawHead(ui, have, view, combined, shows) {
     var src = ui.src;
     src.kinds.forEach(function (k) {
       // a threshold type with none picked has no list yet, so no count
-      var n = have && ui.bl ? backlog(rowsFor(ui.songs, ui.charts, ui.recs, [k], src.game), ui.bl).length : null;
+      var n = have && ui.bl ? backlog(rowsFor(ui.songs, ui.charts, ui.recs, [k], src.game), ui.bl).filter(shows).length
+        : null;
       ui.links[k].text.textContent = k + (n !== null ? ' (' + n + ')' : '');
       ui.links[k].radio.checked = k === ui.kind;
     });
@@ -111,8 +117,31 @@
     }
   }
 
-  function drawRow(ui, r, combined, gradeName) {
-    var tr = el('tr', 'lamp-' + r.lamp + (ui.picked === r.uid ? ' picked' : ''));
+  // the last cell: hide the whole song, or show it again. a hidden one says so in text, not only by its colour
+  function hideCell(ui, r, hid) {
+    var td = el('td', 'act');
+    td.setAttribute('data-label', ''); // the card's label would say "hidden" before the text that says it
+    if (hid) td.appendChild(el('span', 'hidtext', 'hidden '));
+    var b = td.appendChild(el('button', 'btn small', hid ? 'show again' : 'hide'));
+    b.type = 'button';
+    b.setAttribute('aria-label', (hid ? 'show ' + r.title + ' again' : 'hide ' + r.title) + ', every chart of this song');
+    b.addEventListener('click', function () { ui.onHide(r, !hid); });
+    ui.hideButtons[r.uid] = b;
+    return td;
+  }
+
+  // the line under the completion line, while the game has songs hidden or the hidden view is open
+  function drawHides(ui, have, view, all, hs, shows) {
+    var n = have ? ui.songs.filter(function (s) { return isHidden(hs, { song: s.id, title: s.title }); }).length : 0;
+    var left = have && ui.bl ? all.filter(function (r) { return !shows(r) && inBacklog(r, ui.bl); }).length : null;
+    byId('hidenote').hidden = !have || (!n && view !== 'hidden');
+    byId('hidetext').textContent = have ? hideLine(left, n) : '';
+    byId('seehidden').textContent = view === 'hidden' ? 'back to the backlog' : 'see them';
+    byId('undohide').hidden = !ui.undo;
+  }
+
+  function drawRow(ui, r, combined, gradeName, hid) {
+    var tr = el('tr', 'lamp-' + r.lamp + (ui.picked === r.uid ? ' picked' : '') + (hid ? ' hidden-song' : ''));
     tr.setAttribute('data-chart', r.id);
     if (ui.picked === r.uid) ui.pickedRow = tr;
     var vals = { difficulty: r.difficulty, title: r.title, artist: r.artist, level: r.level === null ? '?' : r.level, lamp: lampName(r, ui.src.backlogs),
@@ -129,6 +158,7 @@
       }
       tr.appendChild(td);
     });
+    tr.appendChild(hideCell(ui, r, hid));
     return tr;
   }
 
@@ -148,20 +178,29 @@
     var view = VIEWS[ui.view.value] ? ui.view.value : 'backlog';
     var kinds = shownKinds(ui);
     var combined = kinds.length > 1;
-    drawHead(ui, have, view, combined);
+    // the hidden songs leave the backlog only: the totals stay as the service gave them. read afresh at each draw
+    var hs = hideSet(hidden(src.game));
+    var shows = function (r) { return !isHidden(hs, r); };
+    drawHead(ui, have, view, combined, shows);
     var all = have ? rowsFor(ui.songs, ui.charts, ui.recs, kinds, src.game) : [];
     if (have) {
-      ui.comp.textContent = completionLine(completion(all), src.has, ui.bl ? backlog(all, ui.bl).length : null);
+      var n = ui.bl ? backlog(all, ui.bl).filter(shows).length : null;
+      ui.comp.textContent = completionLine(completion(all), src.has, n);
     } else ui.comp.textContent = '';
+    drawHides(ui, have, view, all, hs, shows);
     var left = ui.left ? leftNote(ui.left) : '';
     byId('blnote').textContent = (ui.bItem ? backlogNote(ui.bItem, src.gameName, ui.among.value, !!ui.bl, src.name, !!src.local) : '') + (left ? ' ' + left : '');
-    var rows = all.filter(function (r) { return view === 'backlog' ? inBacklog(r, ui.bl) : VIEWS[view].indexOf(r.lamp) >= 0; });
+    var rows = all.filter(function (r) {
+      if (view === 'hidden') return !shows(r);
+      return view === 'backlog' ? inBacklog(r, ui.bl) && shows(r) : VIEWS[view].indexOf(r.lamp) >= 0;
+    });
     rows = sortRows(filterRows(rows, ui.q.value, ui.lo.value, ui.hi.value, { smin: ui.smin.value, smax: ui.smax.value }),
       ui.sort, ui.desc, ui.rank);
     var frag = document.createDocumentFragment();
     var gradeName = gradeNamer(src);
     ui.pickedRow = null;
-    rows.forEach(function (r) { frag.appendChild(drawRow(ui, r, combined, gradeName)); });
+    ui.hideButtons = {};
+    rows.forEach(function (r) { frag.appendChild(drawRow(ui, r, combined, gradeName, !shows(r))); });
     ui.tbody.textContent = '';
     ui.tbody.appendChild(frag);
     ui.shown = rows;

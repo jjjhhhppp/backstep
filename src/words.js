@@ -253,6 +253,24 @@
     return out.join(' ');
   }
 
+  // the line under the completion line while songs are hidden: their charts this backlog leaves out. songs: the
+  // game's hidden songs in this song list, 0 only in the hidden view. charts null: no threshold picked, so no backlog
+  function hideLine(charts, songs) {
+    if (!songs) return 'no songs are hidden.';
+    if (charts === null) return some(songs, 'song') + (songs === 1 ? ' is' : ' are') + ' hidden.';
+    return some(charts, 'chart') + ' of ' + some(songs, 'hidden song') + (charts === 1 ? ' is' : ' are') +
+      ' left out of this backlog.';
+  }
+  // a hide or a show again, in the status line. kept false: the browser refused the write
+  function hideNote(title, hid, kept) {
+    var said = hid ? 'hid ' + title : title + ' shows again';
+    return said + (kept ? '' : ' for this visit only: the browser didn\'t keep it.');
+  }
+  // "forget saved data": n hidden songs came back
+  function forgetNote(n) {
+    return 'saved data cleared' + (n ? ', ' + some(n, 'hidden song') + (n === 1 ? ' shows' : ' show') + ' again' : '');
+  }
+
   // the completion line: only the counts the game has (has: {fc, failed, clears}); n: the backlog's size, or null before a threshold is picked.
   // a source with no clears (has.clears false) counts the charts played, not cleared
   function completionLine(c, has, n) {
@@ -314,6 +332,9 @@
     fileNote: fileNote,
     fileCounts: fileCounts,
     completionLine: completionLine,
+    hideLine: hideLine,
+    hideNote: hideNote,
+    forgetNote: forgetNote,
     pageParts: pageParts,
     toCsv: toCsv,
     toJson: toJson,

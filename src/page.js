@@ -39,7 +39,12 @@
     backlogLabel = bs.backlogLabel,
     hashOpen = bs.hashOpen,
     filePlayer = bs.filePlayer,
-    fileNote = bs.fileNote;
+    fileNote = bs.fileNote,
+    hideSong = bs.hideSong,
+    showSong = bs.showSong,
+    forgetHides = bs.forgetHides,
+    hideNote = bs.hideNote,
+    forgetNote = bs.forgetNote;
 
   var src = null; // the source the search runs on
   var games = []; // the chooser's list, to tell a game or source in the address from one backstep doesn't have
@@ -60,7 +65,8 @@
       kind: src.defaultKind, sort: 'title', desc: false, player: null, songs: null, charts: null, recs: null, busy: 0,
       backlog: $('backlog'), bscore: $('bscore'), among: $('among'), bType: null, bItem: null, bl: null,
       refreshing: null, looking: 0, note: '', fileRead: 0, rank: {}, onChange: changed,
-      modes: $('modes'), modeLinks: {}, mode: null, modeName: '', modeHash: null, asked: '' };
+      modes: $('modes'), modeLinks: {}, mode: null, modeName: '', modeHash: null, asked: '',
+      onHide: onHide, undo: null, hideButtons: {} };
     ui.alsoHead = ui.also.firstChild;
     src.grades.forEach(function (g, i) { ui.rank[g.id] = i; });
     [['', 'any chart'], ['played', 'played charts only'], ['cleared', 'cleared charts only']].forEach(function (a) {
@@ -109,6 +115,7 @@
       tr.appendChild(th);
       ui.ths[c.key] = th;
     });
+    tr.appendChild(el('th', 'act')).setAttribute('aria-label', 'hide'); // over the hide buttons: named for screen readers
     ui.thead.appendChild(tr);
   }
 
@@ -140,9 +147,25 @@
     $('csv').addEventListener('click', function () { download(ui, 'csv'); });
     $('json').addEventListener('click', function () { download(ui, 'json'); });
     $('forget').addEventListener('click', function () {
+      var n = forgetHides();
       prune(0);
       noteForget(src);
-      status('saved data cleared');
+      ui.undo = null;
+      status(forgetNote(n));
+      render();
+    });
+    $('undohide').addEventListener('click', function () {
+      var song = ui.undo;
+      if (!song) return;
+      ui.undo = null;
+      status(hideNote(song.title, false, showSong(src.game, song)));
+      render();
+      var r = (ui.shown || []).filter(function (x) { return sameSong(x, song); })[0];
+      focusOn(r ? ui.hideButtons[r.uid] : $('seehidden'));
+    });
+    $('seehidden').addEventListener('click', function () {
+      ui.view.value = ui.view.value === 'hidden' ? 'backlog' : 'hidden';
+      changed();
     });
     $('refresh').addEventListener('click', refresh);
     if (src.local) bindFile();
@@ -237,6 +260,25 @@
     $('fileplayer').value = got.players.some(function (p) { return p.label === st.player; }) ? st.player : '';
     if (ui.player && ui.player.asked === st.player) { drop(); render(); return; }
     show(st.player);
+  }
+
+  // a row's hide or show again: the whole song, in every difficulty and mode of the game. undo takes back the last hide
+  function sameSong(r, song) { return String(r.song) === String(song.id) && r.title === song.title; }
+  function focusOn(b) { if (b && b.focus) b.focus(); }
+  function onHide(r, hide) {
+    var song = { id: r.song, title: r.title }, before = ui.shown || [], at = before.indexOf(r);
+    var kept = hide ? hideSong(src.game, song) : showSong(src.game, song);
+    if (hide) ui.undo = song;
+    else if (ui.undo && String(ui.undo.id) === String(song.id) && ui.undo.title === song.title) ui.undo = null;
+    status(hideNote(r.title, hide, kept));
+    render();
+    // the focus stays on the row when it is still shown, else the next row's button, else the line
+    var on = {};
+    ui.shown.forEach(function (x) { on[x.uid] = x; });
+    var next = on[r.uid] || null;
+    for (var i = at + 1; !next && i < before.length; i++) next = on[before[i].uid] || null;
+    if (!next && ui.shown.length) next = ui.shown[ui.shown.length - 1];
+    focusOn(next ? ui.hideButtons[next.uid] : $('undohide').hidden ? $('seehidden') : $('undohide'));
   }
 
   // the address, the clock, being in view and being online

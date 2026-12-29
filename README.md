@@ -21,7 +21,7 @@ a save or export file comes from your own local server, and the page names the f
 
 the page talks to the services above, raw.githubusercontent.com and lucid.gay, and each of them sees your ip address. v-archive.net's privacy page says it logs the address, time and browser of each request for a month. the footer's badge loads from lucid.gay, the maker's site. whoever hosts the page sees it as well: on GitHub Pages, GitHub.
 
-what it saves (lists, scores, the notification switch) stays in your browser, and "forget saved data" in the filters panel clears it. a save or export file is read in the browser, held in memory while the page is open, and never uploaded or stored. a chart's YouTube link sends YouTube its title and artist, and only when clicked.
+what it saves (lists, scores, the notification switch, hidden songs) stays in your browser, and "forget saved data" in the filters panel clears it. a save or export file is read in the browser, held in memory while the page is open, and never uploaded or stored. a chart's YouTube link sends YouTube its title and artist, and only when clicked.
 
 ## credits
 

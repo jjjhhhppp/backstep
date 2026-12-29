@@ -99,7 +99,7 @@
       var s = byId[c.song];
       if (!s || kinds.indexOf(c.difficulty) < 0) return;
       var r = recs[recKey(game, c.id)];
-      rows.push(withLamps({ id: c.id, game: game || null, uid: recKey(game, c.id), difficulty: c.difficulty, title: s.title, artist: s.artist, genre: s.genre, bpm: s.bpm,
+      rows.push(withLamps({ id: c.id, game: game || null, uid: recKey(game, c.id), song: s.id, difficulty: c.difficulty, title: s.title, artist: s.artist, genre: s.genre, bpm: s.bpm,
         added: s.added, level: c.level, lamp: lampOf(r), score: r ? r.score : null, grade: r ? r.grade : null }, r));
     });
     return rows;

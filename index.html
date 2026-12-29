@@ -72,7 +72,7 @@ footer button.link { font-size: inherit; }
 section > p:first-child { margin-top: 0; }
 #notifystatus { flex-basis: 100%; color: var(--muted); font-size: .95rem; }
 #status:empty { display: none; }
-#fresh, #comp, #blnote, #filecounts { color: var(--muted); font-size: .95rem; }
+#fresh, #comp, #blnote, #filecounts, #hidenote { color: var(--muted); font-size: .95rem; }
 #filecounts:empty { display: none; }
 #filebox .hint { margin: 0 0 .75rem; }
 #comp { margin-bottom: .5rem; }
@@ -88,6 +88,8 @@ th[aria-sort=ascending] button:after { content: " \25b2"; }
 th[aria-sort=descending] button:after { content: " \25bc"; }
 td.nw { white-space: nowrap; }
 tbody tr:hover { background: var(--raised); }
+tr.hidden-song td { color: var(--muted); }
+td.act { white-space: nowrap; text-align: right; }
 tr.picked { outline: 2px solid var(--accent); background: var(--raised); }
 tr.lamp-failed td[data-label="Lamp"] { color: var(--failed); }
 tr.lamp-cleared td[data-label="Lamp"] { color: var(--cleared); }
@@ -129,6 +131,7 @@ footer { box-sizing: border-box; width: 100%; max-width: 72rem; margin: 0 auto 2
   span.yt { margin-left: 0; flex-basis: 100%; font-weight: normal; }
   .tablewrap { overflow-x: visible; }
   td:empty { display: none; }
+  td.act { justify-content: flex-end; align-items: center; }
 }
 </style>
 <script src="src/fallback.js"></script>
@@ -167,6 +170,9 @@ footer { box-sizing: border-box; width: 100%; max-width: 72rem; margin: 0 auto 2
 <div id="tabs" role="radiogroup" aria-label="difficulty"></div>
 <div id="comp"></div>
 <div id="blnote"></div>
+<div id="hidenote" hidden><span id="hidetext"></span>
+<button type="button" class="link" id="seehidden">see them</button>
+<button type="button" class="link" id="undohide" hidden>undo</button></div>
 <div class="bar">
 <input id="q" type="search" placeholder="search title, artist, genre" aria-label="search">
 <select id="sortsel" aria-label="sort by">
@@ -195,6 +201,7 @@ footer { box-sizing: border-box; width: 100%; max-width: 72rem; margin: 0 auto 2
 <select id="view" aria-label="show">
 <option value="backlog">the backlog</option>
 <option value="all">all charts</option>
+<option value="hidden">hidden songs</option>
 </select>
 <input id="lo" class="lvl" type="number" min="1" placeholder="min lvl">
 <input id="hi" class="lvl" type="number" min="1" placeholder="max lvl">
@@ -223,6 +230,7 @@ footer { box-sizing: border-box; width: 100%; max-width: 72rem; margin: 0 auto 2
 <script src="src/storage.js"></script>
 <script src="src/net.js"></script>
 <script src="src/model.js"></script>
+<script src="src/hide.js"></script>
 <script src="src/filters.js"></script>
 <script src="src/words.js"></script>
 <script src="src/live.js"></script>
