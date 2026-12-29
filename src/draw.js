@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-/* backstep, draw: the tabs, the list and the exports, drawn from the page's state. */
+/* backstep, draw: the controls a source needs, then the tabs, the list and the exports, drawn from the page's state. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory;
   else root.backstep = Object.assign(root.backstep || {}, factory(root.backstep || {}));
@@ -11,6 +11,7 @@
     backlog = bs.backlog,
     inBacklog = bs.inBacklog,
     backlogShort = bs.backlogShort,
+    backlogLabel = bs.backlogLabel,
     backlogNote = bs.backlogNote,
     leftNote = bs.leftNote,
     fileCounts = bs.fileCounts,
@@ -23,7 +24,6 @@
     toCsv = bs.toCsv,
     toJson = bs.toJson,
     searchUrl = bs.searchUrl,
-    pageParts = bs.pageParts,
     hidden = bs.hidden,
     hideSet = bs.hideSet,
     isHidden = bs.isHidden,
@@ -52,6 +52,60 @@
     if (txt !== undefined) e.textContent = txt;
     return e;
   }
+  // the controls of an opened source, built once: the backlog choices, a strip of its modes, the tabs and the table
+  // head. pickMode(id): a mode was picked; any other pick is ui.onChange
+  function buildControls(ui, pickMode) {
+    var src = ui.src;
+    [['', 'any chart'], ['played', 'played charts only'], ['cleared', 'cleared charts only']].forEach(function (a) {
+      var o = el('option', '', a[1]);
+      o.value = a[0];
+      ui.among.appendChild(o);
+    });
+    src.backlogs.forEach(function (it) {
+      var o = el('option', '', 'backlog: ' + backlogLabel(it));
+      o.value = it.type;
+      ui.backlog.appendChild(o);
+    });
+    // a source with more than one mode gets a strip of them above the search: a read is of one mode
+    ui.modes.hidden = src.modes.length < 2;
+    src.modes.forEach(function (m) {
+      var lab = el('label', 'tab');
+      var r = el('input');
+      r.type = 'radio';
+      r.name = 'mode';
+      r.addEventListener('change', function () { pickMode(m.id); });
+      lab.appendChild(r);
+      lab.appendChild(el('span', '', m.name));
+      ui.modeLinks[m.id] = r;
+      ui.modes.appendChild(lab);
+    });
+    // tabs are radio buttons: the browser gives them arrow keys and a checked state
+    src.kinds.forEach(function (k) {
+      var lab = el('label', 'tab');
+      var r = el('input');
+      r.type = 'radio';
+      r.name = 'kind';
+      r.addEventListener('change', function () { ui.kind = k; ui.onChange(); });
+      lab.appendChild(r);
+      ui.links[k] = { radio: r, text: lab.appendChild(el('span', '', k)) };
+      ui.tabs.appendChild(lab);
+    });
+    var tr = el('tr');
+    COLS.forEach(function (c) {
+      var th = el('th');
+      th.appendChild(el('button', 'sort', c.label)).type = 'button';
+      th.firstChild.addEventListener('click', function () {
+        ui.desc = ui.sort === c.key ? !ui.desc : c.key === 'added' || c.key === 'score';
+        ui.sort = c.key;
+        ui.onChange();
+      });
+      tr.appendChild(th);
+      ui.ths[c.key] = th;
+    });
+    tr.appendChild(el('th', 'act')).setAttribute('aria-label', 'hide'); // over the hide buttons: named for screen readers
+    ui.thead.appendChild(tr);
+  }
+
   function gradeNamer(src) {
     return function (g) {
       if (g === null || g === undefined) return '';
@@ -168,11 +222,11 @@
     // while a player is looked up (ui.looking) no list shows: not the player before's, which the box, the address and the
     // status no longer name, nor a part of the new one's
     var have = !!(ui.player && ui.songs && ui.charts && ui.recs) && !ui.looking;
-    var parts = pageParts(have);
-    byId('list').hidden = !parts.list;
+    // before a player's scores are on screen, only the search shows
+    byId('list').hidden = !have;
     // a file is read once, when it is picked: no read again and no notifications
-    byId('fresh').hidden = !parts.fresh || !!src.local;
-    byId('notifybar').hidden = !parts.notify || !!src.local;
+    byId('fresh').hidden = !have || !!src.local;
+    byId('notifybar').hidden = !have || !!src.local;
     // what was and wasn't read of the file, for the player shown
     byId('filecounts').textContent = have && ui.data && ui.data.file ? fileCounts(ui.data.file, src.local.lacks) : '';
     var view = VIEWS[ui.view.value] ? ui.view.value : 'backlog';
@@ -238,6 +292,7 @@
     byId: byId,
     el: el,
     gradeNamer: gradeNamer,
+    buildControls: buildControls,
     draw: draw,
     download: download
   };

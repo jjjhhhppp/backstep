@@ -14,8 +14,8 @@
     noteRows = bs.noteRows,
     noSong = bs.noSong,
     pick = bs.pick,
-    readState = bs.readState,
-    writeState = bs.writeState,
+    readAddress = bs.readAddress,
+    writeAddress = bs.writeAddress,
     ago = bs.ago,
     readAt = bs.readAt,
     staleNote = bs.staleNote,
@@ -24,10 +24,10 @@
     dueRefresh = bs.dueRefresh,
     liveChannel = bs.liveChannel,
     hooks = bs.hooks,
-    loader = bs.loader,
+    cachedSource = bs.cachedSource,
     draw = bs.draw,
+    buildControls = bs.buildControls,
     download = bs.download,
-    COLS = bs.COLS,
     $ = bs.byId,
     el = bs.el,
     gradeNamer = bs.gradeNamer,
@@ -36,7 +36,6 @@
     noteSwitch = bs.noteSwitch,
     noteForget = bs.noteForget,
     pickBacklog = bs.pickBacklog,
-    backlogLabel = bs.backlogLabel,
     hashOpen = bs.hashOpen,
     filePlayer = bs.filePlayer,
     fileNote = bs.fileNote,
@@ -49,7 +48,7 @@
   var src = null; // the source the search runs on
   var games = []; // the chooser's list, to tell a game or source in the address from one backstep doesn't have
   var ui = null;  // the page's state: the only mutable state outside net and storage
-  var load = null;
+  var cache = null;
 
   function status(msg) {
     if (ui) ui.status.textContent = msg || '';
@@ -69,54 +68,7 @@
       onHide: onHide, undo: null, hideButtons: {} };
     ui.alsoHead = ui.also.firstChild;
     src.grades.forEach(function (g, i) { ui.rank[g.id] = i; });
-    [['', 'any chart'], ['played', 'played charts only'], ['cleared', 'cleared charts only']].forEach(function (a) {
-      var o = el('option', '', a[1]);
-      o.value = a[0];
-      ui.among.appendChild(o);
-    });
-    src.backlogs.forEach(function (it) {
-      var o = el('option', '', 'backlog: ' + backlogLabel(it));
-      o.value = it.type;
-      ui.backlog.appendChild(o);
-    });
-    // a source with more than one mode gets a strip of them above the search: a read is of one mode
-    ui.modes.hidden = src.modes.length < 2;
-    src.modes.forEach(function (m) {
-      var lab = el('label', 'tab');
-      var r = el('input');
-      r.type = 'radio';
-      r.name = 'mode';
-      r.addEventListener('change', function () { pickMode(m.id); });
-      lab.appendChild(r);
-      lab.appendChild(el('span', '', m.name));
-      ui.modeLinks[m.id] = r;
-      ui.modes.appendChild(lab);
-    });
-    // tabs are radio buttons: the browser gives them arrow keys and a checked state
-    src.kinds.forEach(function (k) {
-      var lab = el('label', 'tab');
-      var r = el('input');
-      r.type = 'radio';
-      r.name = 'kind';
-      r.addEventListener('change', function () { ui.kind = k; changed(); });
-      lab.appendChild(r);
-      ui.links[k] = { radio: r, text: lab.appendChild(el('span', '', k)) };
-      ui.tabs.appendChild(lab);
-    });
-    var tr = el('tr');
-    COLS.forEach(function (c) {
-      var th = el('th');
-      th.appendChild(el('button', 'sort', c.label)).type = 'button';
-      th.firstChild.addEventListener('click', function () {
-        ui.desc = ui.sort === c.key ? !ui.desc : c.key === 'added' || c.key === 'score';
-        ui.sort = c.key;
-        changed();
-      });
-      tr.appendChild(th);
-      ui.ths[c.key] = th;
-    });
-    tr.appendChild(el('th', 'act')).setAttribute('aria-label', 'hide'); // over the hide buttons: named for screen readers
-    ui.thead.appendChild(tr);
+    buildControls(ui, pickMode);
   }
 
   function bindControls() {
@@ -129,9 +81,9 @@
       e.preventDefault();
       var n = ui.who.value.trim();
       if (!n) return;
-      var st = state();
+      var st = controlsNow();
       st.player = n;
-      var h = writeState(st, src.defaultKind);
+      var h = writeAddress(st, src.defaultKind);
       if (location.hash !== h) { location.hash = h; return; }
       ui.modeHash = null; // a search, not the strip's pick, even at the address the pick made
       fromHash(); // the same name again: try again
@@ -241,9 +193,9 @@
   }
   // a player of the file: the address names them by their label, as a search names a player
   function goPlayer(label) {
-    var st = state();
+    var st = controlsNow();
     st.player = label;
-    var h = writeState(st, src.defaultKind);
+    var h = writeAddress(st, src.defaultKind);
     if (location.hash !== h) { location.hash = h; return; }
     fromHash();
   }
@@ -299,7 +251,7 @@
     src = source;
     games = list;
     $('search').hidden = false;
-    load = loader(src, status);
+    cache = cachedSource(src, status);
     // a wait the api asks for shows in the status line
     hooks.onWait = function (w) { status('the data service asked to wait ' + w + ' s'); };
     buildUi();
@@ -349,7 +301,7 @@
     backlogNow();
   }
 
-  function state() {
+  function controlsNow() {
     return { game: src.game, source: src.id, mode: ui.mode, player: ui.player ? ui.player.asked : ui.who.value.trim(), kind: ui.kind,
       backlog: ui.bType, among: ui.among.value, bscore: ui.bscore.value,
       also: src.kinds.filter(function (k) { return ui.extra[k] && k !== ui.kind; }), view: ui.view.value,
@@ -374,7 +326,7 @@
     backlogNow();
     render();
     if (ui.player && window.history && history.replaceState) {
-      history.replaceState(null, '', writeState(state(), src.defaultKind));
+      history.replaceState(null, '', writeAddress(controlsNow(), src.defaultKind));
     }
   }
 
@@ -394,12 +346,12 @@
   // returns to the mode before. the player in the address is read in it when the address has changed (fromHash)
   function pickMode(id) {
     if (id === ui.mode) return;
-    var st = state();
+    var st = controlsNow();
     st.player = ui.asked;
     st.mode = id;
     setMode(id);
     render();
-    ui.modeHash = writeState(st, src.defaultKind);
+    ui.modeHash = writeAddress(st, src.defaultKind);
     location.hash = ui.modeHash;
   }
 
@@ -417,13 +369,13 @@
     // visitor has them. any other address (a search, back, forward, a link) is read as ever. asked before the address
     // is fixed, as a link with a wrong source can become the pick's address
     var own = location.hash === ui.modeHash;
-    var st = readState(location.hash, src.kinds, src.defaultKind, src.modes);
+    var st = readAddress(location.hash, src.kinds, src.defaultKind, src.modes);
     var to = hashOpen(st, src, games);
     if (to.act === 'reload') { location.reload(); return; } // another game or source: a fresh page opens it
     if (to.act === 'fix') { // the open source stays, and the address names it and its game
       st.game = src.game;
       st.source = src.id;
-      if (window.history && history.replaceState) history.replaceState(null, '', writeState(st, src.defaultKind));
+      if (window.history && history.replaceState) history.replaceState(null, '', writeAddress(st, src.defaultKind));
     }
     if (!own) {
       ui.modeHash = null;
@@ -464,14 +416,14 @@
     render();
     var done = function () { if (ui.looking === ticket) ui.looking = 0; };
     var lists, heard = {};
-    Promise.all([load.songs(), load.charts(mode)]).then(function (sc) {
+    Promise.all([cache.songs(), cache.charts(mode)]).then(function (sc) {
       lists = sc;
-      return load.player(name, mode, heard);
+      return cache.player(name, mode, heard);
     }).then(function (p) {
       if (ticket !== ui.busy) return;
       var note = playerNote(p, 1, said(name, modeName, heard.either));
       if (!note.show) { done(); nobody(note.msg); return; }
-      return load.scores(p, false, mode).then(function (d) {
+      return cache.scores(p, false, mode).then(function (d) {
         if (ticket !== ui.busy) return;
         done();
         // found, with no scores for the game: said, and no list
@@ -480,7 +432,7 @@
         ui.songs = lists[0];
         ui.charts = lists[1];
         // what the lists left out, for the line under the list
-        ui.left = Object.assign(load.left(), { noSong: noSong(lists[0], lists[1]) });
+        ui.left = Object.assign(cache.left(), { noSong: noSong(lists[0], lists[1]) });
         ui.player = { id: p.id, name: p.name, asked: name, mode: mode };
         ui.data = d;
         ui.recs = records(d.clears, d.plays, src.game, src.def.ladders, !src.has.clears);
@@ -497,7 +449,7 @@
       if (ticket !== ui.busy) return;
       done();
       // a player kept from an earlier lookup that the api no longer has: none, and the next search asks afresh
-      if (e.name === 'GoneError') { load.forget(name); nobody(playerNote(null, 0, said(name, modeName)).msg); return; }
+      if (e.name === 'GoneError') { cache.forget(name); nobody(playerNote(null, 0, said(name, modeName)).msg); return; }
       // the file reader's own words: no file picked in this visit, no such player in it, or scores that fit no chart
       if (e.name === 'FileError') { nobody(e.message); return; }
       // the list before (if any) comes back; the note says what failed
@@ -536,7 +488,7 @@
       onPlay: function (play) {
         if (ui.player !== p || !ui.data) return;
         ui.data = mergePlay(ui.data, play, Date.now(), src.def.ladders);
-        load.save(p, ui.data, p.mode);
+        cache.save(p, ui.data, p.mode);
         updateRecs(records(ui.data.clears, ui.data.plays, src.game, src.def.ladders, !src.has.clears));
         ui.at = ui.data.at;
         render();
@@ -570,7 +522,7 @@
     if (!p || p.gone || src.local || ui.refreshing === p || ui.looking) return;
     ui.refreshing = p;
     var done = function () { if (ui.refreshing === p) ui.refreshing = null; };
-    load.scores(p, true, p.mode).then(function (d) {
+    cache.scores(p, true, p.mode).then(function (d) {
       done();
       if (ui.player !== p) return;
       var note = playerNote(p, d.clears.length + d.plays.length, said(p.asked, ui.modeName));
@@ -597,7 +549,7 @@
       // the api no longer has the player (renamed or gone): said, and not read again until the name is searched for
       if (e.name === 'GoneError') {
         p.gone = true;
-        load.forget(p.asked);
+        cache.forget(p.asked);
         ui.note = playerNote(null, 0, said(p.asked, ui.modeName)).msg + ' the list shown is from ' +
           ago(ui.at, Date.now()) + '.';
         if (!ui.looking) status(ui.note);

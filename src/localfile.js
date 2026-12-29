@@ -4,12 +4,14 @@
    nothing here knows one game or one server: a source file's `file` block names the format, which records are
    scores, whose they are and how one record holds its plays. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./errors.js')({}));
-  else root.backstepFile = factory(root.backstep);
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (core) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory(require('./errors.js')({}), require('./fields.js'));
+  } else root.backstepFile = factory(root.backstep, root.backstepSource);
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (bs, fields) {
   'use strict';
 
-  var FileError = core.FileError;
+  var FileError = bs.FileError;
+  var get = fields.get, mapItem = fields.mapItem, joinPlays = fields.joinPlays;
   var MAX = 64 * 1024 * 1024; // the largest file read: its size in bytes before it is read, its length after
   var CORRUPT = 0.1;          // NeDB's own default: more lines than this share that don't read, and the file is refused
 
@@ -178,10 +180,10 @@
   // one item as a play row. the two fields that name its chart have to read, or it is no play (null). any other
   // field that doesn't read (a value its map lacks, a score that isn't a number) stays empty and the row is marked
   // partial: the play still counts, so a played chart never reads as unplayed
-  function play(item, def, engine) {
+  function play(item, def) {
     var fields = def.requests.plays.fields, ladders = def.ladders || {};
     var one = function (extra, lad) {
-      return engine.mapItem(item, Object.assign({ gameId: fields.gameId, slot: fields.slot }, extra), 'play', undefined, lad || {});
+      return mapItem(item, Object.assign({ gameId: fields.gameId, slot: fields.slot }, extra), 'play', undefined, lad || {});
     };
     var soft = function (fn) {
       try { return fn(); } catch (e) {
@@ -279,9 +281,8 @@
     return out;
   }
 
-  // the picked file of one source. engine: {get, mapItem, joinPlays} of source.js. the file is held here, in
-  // memory, from one read() to the next
-  function reader(def, engine) {
+  // the picked file of one source. the file is held here, in memory, from one read() to the next
+  function fileReader(def) {
     var f = def.file, held = null;
     var summary = function () {
       return held && { players: held.players.map(function (p) { return { label: p.label, scores: p.items.length }; }),
@@ -290,13 +291,13 @@
     function read(text) {
       held = null;
       if (typeof text !== 'string' || text.length > MAX) throw new FileError(TEXT.big);
-      var db = FORMATS[f.format](text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text, f, engine.get);
+      var db = FORMATS[f.format](text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text, f, get);
       // skipped is of the score records: a names table's rows that don't read are not scores left out
-      var from = [], recs = select(db, f, engine.get, from), skipped = db.skipped;
+      var from = [], recs = select(db, f, get, from), skipped = db.skipped;
       if (!recs) throw new FileError(TEXT.noTable(f.table));
-      var got = playersOf(recs, f, engine.get, from, db.one);
+      var got = playersOf(recs, f, get, from, db.one);
       if (!got.players.length) throw new FileError(TEXT.none(f.name));
-      var names = db.one ? { 1: db.name } : f.names ? namesOf(select(db, f.names, engine.get) || [], f.names, engine.get) : {}, uses = Object.create(null);
+      var names = db.one ? { 1: db.name } : f.names ? namesOf(select(db, f.names, get) || [], f.names, get) : {}, uses = Object.create(null);
       got.players.forEach(function (p) { if (names[p.key]) uses[names[p.key]] = (uses[names[p.key]] || 0) + 1; });
       got.players.forEach(function (p, i) { p.label = names[p.key] && uses[names[p.key]] === 1 ? names[p.key] : 'player ' + (i + 1); });
       held = { players: got.players, skipped: skipped, nobody: got.nobody };
@@ -316,11 +317,11 @@
       var who = find(label), rows = [];
       var n = { scores: who.items.length, unread: 0, outside: 0, partial: 0, charts: 0, skipped: held.skipped, nobody: held.nobody };
       who.items.forEach(function (item) {
-        var row = play(item, def, engine);
+        var row = play(item, def);
         if (row) rows.push(row); else n.unread++;
       });
       if (!rows.length) throw new FileError(TEXT.unread(n.scores));
-      var found = engine.joinPlays(rows, charts);
+      var found = joinPlays(rows, charts);
       n.outside = rows.length - found.length;
       if (!found.length) throw new FileError(TEXT.strange(rows.length, f.lacks));
       n.partial = found.filter(function (r) { return r.partial; }).length;
@@ -338,32 +339,22 @@
     };
   }
 
-  // the file block of a source file, for the schema (source.js validate)
+  // the file block of a source file, for the schema (sourcecheck.js validate)
+  var isPath = function (x) { return typeof x === 'string' && !!x; };
+  var isScalar = function (x) { return ['string', 'number', 'boolean'].indexOf(typeof x) >= 0; };
   var KEYS = ['format', 'name', 'note', 'lacks', 'table', 'where', 'is', 'player', 'order', 'each', 'names'];
-  function check(def, bad) {
+  function checkFileBlock(def, bad) {
     var f = def.file;
     if (!isObj(f)) { bad('file', 'an object: format, name, player, and where or table'); return; }
     var one = f.format === 'json'; // one player's file: no player key, and its own fields to hold (is)
-    var path = function (x) { return typeof x === 'string' && !!x; };
-    var scalar = function (x) { return ['string', 'number', 'boolean'].indexOf(typeof x) >= 0; };
     var flat = function (w) {
       return isObj(w) && Object.keys(w).length > 0 && Object.keys(w).every(function (k) {
-        return scalar(w[k]) || w[k] === null || (Array.isArray(w[k]) && w[k].length > 0 && w[k].every(scalar));
+        return isScalar(w[k]) || w[k] === null || (Array.isArray(w[k]) && w[k].length > 0 && w[k].every(isScalar));
       });
     };
     // which records: a table for tinydb and json (and fixed values if any), fixed values for nedb, which has no tables
-    var splits = function (p) {
-      return isObj(p) && path(p.by) && Array.isArray(p.into) && p.into.length >= 2 && Object.keys(p).length === 2 &&
-        p.into.every(function (x, i) { return /^[a-z][A-Za-z0-9]*$/.test(x || '') && p.into.indexOf(x) === i; });
-    };
-    var empties = function (s) {
-      return isObj(s.empty) && Object.keys(s.empty).length > 0 && Object.keys(s.empty).every(function (n) {
-        var l = s.empty[n];
-        return (n === s.as || Object.prototype.hasOwnProperty.call(s.with || {}, n)) && Array.isArray(l) && l.length > 0 && l.every(scalar);
-      });
-    };
     var tables = function (t) {
-      return path(t) || (Array.isArray(t) && t.length > 0 && t.every(function (x, i) { return path(x) && t.indexOf(x) === i; }));
+      return isPath(t) || (Array.isArray(t) && t.length > 0 && t.every(function (x, i) { return isPath(x) && t.indexOf(x) === i; }));
     };
     var which = function (o, k) {
       var tabled = f.format === 'tinydb' || one;
@@ -376,40 +367,31 @@
     };
     Object.keys(f).forEach(function (k) { if (KEYS.indexOf(k) < 0) bad('file.' + k, 'not a file setting (' + KEYS.join(', ') + ')'); });
     if (!Object.prototype.hasOwnProperty.call(FORMATS, f.format)) bad('file.format', 'one of ' + Object.keys(FORMATS).join(', '));
-    if (!path(f.name)) bad('file.name', 'the file\'s usual name, as the page says it');
-    ['note', 'lacks'].forEach(function (k) { if (f[k] !== undefined && !path(f[k])) bad('file.' + k, 'text'); });
+    if (!isPath(f.name)) bad('file.name', 'the file\'s usual name, as the page says it');
+    ['note', 'lacks'].forEach(function (k) { if (f[k] !== undefined && !isPath(f[k])) bad('file.' + k, 'text'); });
     which(f, 'file');
-    if (one ? f.player !== undefined : !path(f.player)) bad('file.player', 'the dotted path to whose record it is: not for json, one player\'s file');
-    if (one ? f.order !== undefined : f.order !== undefined && !path(f.order)) {
+    if (one ? f.player !== undefined : !isPath(f.player)) bad('file.player', 'the dotted path to whose record it is: not for json, one player\'s file');
+    if (one ? f.order !== undefined : f.order !== undefined && !isPath(f.order)) {
       bad('file.order', 'the dotted path to a number the players are put in order by: not for json, one player\'s file');
     }
     var lists = function (w) {
       return isObj(w) && Object.keys(w).length > 0 && Object.keys(w).every(function (x) {
-        return Array.isArray(w[x]) && w[x].length > 0 && w[x].every(scalar);
+        return Array.isArray(w[x]) && w[x].length > 0 && w[x].every(isScalar);
       });
     };
     if (one ? !lists(f.is) : f.is !== undefined) {
       bad('file.is', 'the file\'s own fields and the values one of which each must hold, as lists: needed for json, not for the others');
     }
-    if (f.each !== undefined && (!Array.isArray(f.each) || !f.each.length || f.each.some(function (s) {
-      return !isObj(s) || !path(s.path) || !/^[a-z][A-Za-z0-9]*$/.test(s.as || '') || s.as === 'record' ||
-        (s.with !== undefined && (!isObj(s.with) || Object.keys(s.with).some(function (w) { return !path(s.with[w]); }))) ||
-        (s.split !== undefined && !splits(s.split)) || (s.empty !== undefined && !empties(s)) ||
-        Object.keys(s).some(function (x) { return ['path', 'as', 'with', 'split', 'empty'].indexOf(x) < 0; });
-    }))) {
-      bad('file.each', 'a list of {path, as, with, split, empty}: as a name of letters and digits, with a name to a path, ' +
-        'split {by, into}: the text between the parts, and their names, and empty {name: [values]}: names of as or with, ' +
-        'and the text, numbers, true or false that mean nothing was played');
-    }
+    checkEach(f, bad);
     if (f.names === undefined) return;
-    var named = function (x) { return path(x) || (Array.isArray(x) && x.length > 0 && x.every(path)); };
+    var named = function (x) { return isPath(x) || (Array.isArray(x) && x.length > 0 && x.every(isPath)); };
     if (one) {
       if (!isObj(f.names) || !named(f.names.name) || Object.keys(f.names).length !== 1) {
         bad('file.names', '{name}: the dotted path, or a list of them, to the player\'s name in a json file');
       }
       return;
     }
-    if (!isObj(f.names) || !path(f.names.player) || !(path(f.names.name) || (Array.isArray(f.names.name) && f.names.name.length > 0 && f.names.name.every(path))) ||
+    if (!isObj(f.names) || !isPath(f.names.player) || !(isPath(f.names.name) || (Array.isArray(f.names.name) && f.names.name.length > 0 && f.names.name.every(isPath))) ||
       Object.keys(f.names).some(function (x) { return ['table', 'where', 'player', 'name'].indexOf(x) < 0; })) {
       bad('file.names', '{player, name} as dotted paths (name may be a list of them, the first that reads), and where or table');
       return;
@@ -417,5 +399,29 @@
     which(f.names, 'file.names');
   }
 
-  return { MAX: MAX, CORRUPT: CORRUPT, TEXT: TEXT, FORMATS: FORMATS, spread: spread, check: check, reader: reader };
+  // file.each: the steps from a record to its plays (spread)
+  function checkEach(f, bad) {
+    var splits = function (p) {
+      return isObj(p) && isPath(p.by) && Array.isArray(p.into) && p.into.length >= 2 && Object.keys(p).length === 2 &&
+        p.into.every(function (x, i) { return /^[a-z][A-Za-z0-9]*$/.test(x || '') && p.into.indexOf(x) === i; });
+    };
+    var empties = function (s) {
+      return isObj(s.empty) && Object.keys(s.empty).length > 0 && Object.keys(s.empty).every(function (n) {
+        var l = s.empty[n];
+        return (n === s.as || Object.prototype.hasOwnProperty.call(s.with || {}, n)) && Array.isArray(l) && l.length > 0 && l.every(isScalar);
+      });
+    };
+    if (f.each !== undefined && (!Array.isArray(f.each) || !f.each.length || f.each.some(function (s) {
+      return !isObj(s) || !isPath(s.path) || !/^[a-z][A-Za-z0-9]*$/.test(s.as || '') || s.as === 'record' ||
+        (s.with !== undefined && (!isObj(s.with) || Object.keys(s.with).some(function (w) { return !isPath(s.with[w]); }))) ||
+        (s.split !== undefined && !splits(s.split)) || (s.empty !== undefined && !empties(s)) ||
+        Object.keys(s).some(function (x) { return ['path', 'as', 'with', 'split', 'empty'].indexOf(x) < 0; });
+    }))) {
+      bad('file.each', 'a list of {path, as, with, split, empty}: as a name of letters and digits, with a name to a path, ' +
+        'split {by, into}: the text between the parts, and their names, and empty {name: [values]}: names of as or with, ' +
+        'and the text, numbers, true or false that mean nothing was played');
+    }
+  }
+
+  return { MAX: MAX, CORRUPT: CORRUPT, TEXT: TEXT, FORMATS: FORMATS, spread: spread, checkFileBlock: checkFileBlock, fileReader: fileReader };
 });

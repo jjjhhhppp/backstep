@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-/* backstep, load: a game's lists and a player's scores, through the browser cache, with an older copy when offline. */
+/* backstep, cachedsource: a game's lists and a player's scores, through the browser cache, with an older copy when
+   offline. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory;
   else root.backstep = Object.assign(root.backstep || {}, factory(root.backstep || {}));
@@ -78,8 +79,34 @@
     });
   }
 
-  // src: the opened source; say(msg): the status line
-  function loader(src, say) {
+  // a source whose charts sit inside its song list (src.nested): that answer is asked for once and kept once, a day,
+  // and the songs and each mode's charts are made from it. it is kept with its time, so a tab left open reads it
+  // again after a day; two reads at once share the one request
+  function cachedSongFile(src, say) {
+    var file = null, flying = null, fk = src.id + ':file';
+    return function () {
+      if (!file) file = cget(fk, DAY);
+      if (file && Date.now() - file.at < DAY) return Promise.resolve(file.d);
+      if (flying) return flying;
+      say('reading the song list');
+      var mine = flying = src.songFile(net).then(function (d) {
+        if (!src.songsOf(d).length) throw new FormatError('songs: none');
+        file = { at: Date.now(), d: d };
+        cset(fk, file);
+        return d;
+      }).catch(function (e) {
+        var old = cget(fk, Infinity); // offline: an older copy beats nothing, and the next read asks again
+        if (e.name !== 'NetError' || !old) throw e;
+        return old.d;
+      });
+      var end = function () { if (flying === mine) flying = null; };
+      mine.then(end, end);
+      return mine;
+    };
+  }
+
+  // the song and chart lists, read once a day. chartsOf(mode): the charts as last read
+  function cachedLists(src, say) {
     var seen = {}; // the lists as last read, for checks against them
     var seenAt = {}; // when each was read: a list read this visit, less than a day ago, is not read or parsed again
     var left = {}; // how many records each list left out when it was read: kept beside the list, which can't carry it
@@ -107,32 +134,10 @@
         return (seen[name] = d);
       });
     };
-    // a source whose charts sit inside its song list (src.nested): that answer is asked for once and kept once, a day,
-    // and the songs and each mode's charts are made from it. it is kept with its time, so a tab left open reads it
-    // again after a day; two reads at once share the one request
-    var file = null, flying = null, fk = src.id + ':file';
-    function raw() {
-      if (!file) file = cget(fk, DAY);
-      if (file && Date.now() - file.at < DAY) return Promise.resolve(file.d);
-      if (flying) return flying;
-      say('reading the song list');
-      var mine = flying = src.file(net).then(function (d) {
-        if (!src.songsOf(d).length) throw new FormatError('songs: none');
-        file = { at: Date.now(), d: d };
-        cset(fk, file);
-        return d;
-      }).catch(function (e) {
-        var old = cget(fk, Infinity); // offline: an older copy beats nothing, and the next read asks again
-        if (e.name !== 'NetError' || !old) throw e;
-        return old.d;
-      });
-      var end = function () { if (flying === mine) flying = null; };
-      mine.then(end, end);
-      return mine;
-    }
+    var songFile = cachedSongFile(src, say);
     function songs() {
       if (!src.nested) return list('songs', 'song');
-      return raw().then(function (d) {
+      return songFile().then(function (d) {
         var s = src.songsOf(d);
         left.songs = s.left.count;
         return (seen.songs = s);
@@ -141,7 +146,7 @@
     // mode: the mode's id, for a source that has modes; each mode's charts are a list of their own
     function charts(mode) {
       if (!src.nested) return list('charts', 'chart');
-      return raw().then(function (d) {
+      return songFile().then(function (d) {
         var c = src.chartsOf(d, mode);
         if (!c.length) throw new FormatError('charts: none');
         left.charts = c.left.count;
@@ -149,6 +154,16 @@
       });
     }
     var chartsOf = function (mode) { return src.nested ? seen['charts:' + mode] : seen.charts; };
+    return {
+      songs: songs,
+      charts: charts,
+      left: function () { return { songs: left.songs || 0, charts: left.charts || 0 }; },
+      chartsOf: chartsOf
+    };
+  }
+
+  // a player by name, the lookup kept a day
+  function cachedPlayer(src, say) {
     var pk = function (name) { return src.id + ':player:' + name.toLowerCase(); };
     // heard: given, heard.either is set when the api's none can also be a player with nothing in this game
     function player(name, mode, heard) {
@@ -167,6 +182,15 @@
         throw e;
       });
     }
+    return {
+      player: player,
+      // a name whose player is gone: the lookup kept for it is dropped, so the next search asks again
+      forget: function (name) { cdel(pk(name)); }
+    };
+  }
+
+  // a player's scores, kept a quarter of an hour. chartsOf(mode): the chart list they are read against
+  function cachedScores(src, say, chartsOf) {
     // the scores as kept: when the clears are the source's cleared plays, the plays only, and the clears made again
     // a source with modes keeps each mode's scores apart
     var key = function (p, mode) { return src.id + ':plays:' + (mode ? mode + ':' : '') + p.id; };
@@ -207,20 +231,25 @@
         return old;
       });
     }
+    return { scores: scores, save: save };
+  }
+
+  // src: the opened source; say(msg): the status line
+  function cachedSource(src, say) {
+    var lists = cachedLists(src, say), who = cachedPlayer(src, say), scores = cachedScores(src, say, lists.chartsOf);
     return {
-      songs: songs,
-      charts: charts,
-      left: function () { return { songs: left.songs || 0, charts: left.charts || 0 }; },
-      player: player,
-      // a name whose player is gone: the lookup kept for it is dropped, so the next search asks again
-      forget: function (name) { cdel(pk(name)); },
-      scores: scores,
-      save: save
+      songs: lists.songs,
+      charts: lists.charts,
+      left: lists.left,
+      player: who.player,
+      forget: who.forget,
+      scores: scores.scores,
+      save: scores.save
     };
   }
 
   return {
-    loader: loader,
+    cachedSource: cachedSource,
     listKey: listKey,
     packList: packList,
     unpackList: unpackList

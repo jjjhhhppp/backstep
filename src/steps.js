@@ -9,7 +9,7 @@
 
   var $ = bs.byId,
     el = bs.el,
-    readState = bs.readState,
+    readAddress = bs.readAddress,
     chooseGame = bs.chooseGame,
     chooseSource = bs.chooseSource,
     pickHash = bs.pickHash,
@@ -52,7 +52,7 @@
     try { localStorage.removeItem(PFX + 'set:game'); } catch (e) {}
     return getStatic('sources/games.json').then(function (list) {
       games = list;
-      var st = readState(location.hash, [], '');
+      var st = readAddress(location.hash, [], '');
       var c = chooseGame(st.game, games);
       note.textContent = c.note;
       var named = null;
@@ -76,14 +76,14 @@
     // in place: an address naming another of the games (one with several sources writes its own while it waits for a
     // pick) now names this one, so this game's source doesn't read the earlier game there and reload onto it. any other
     // address, such as a link to a game backstep doesn't have, is left for the source to fix, keeping the rest of it
-    var was = readState(location.hash, [], '').game;
+    var was = readAddress(location.hash, [], '').game;
     var other = was && was !== g.id && games.some(function (x) { return x.id === was; });
     if (other && window.history && history.replaceState) history.replaceState(null, '', pickHash(g.id, ''));
     showGame(g, '');
   }
 
   // step two: the game's sources, each with its own name and credit. it shows in every game: a game's only source is
-  // already picked, several wait for a pick unless the address names one (filters.js, chooseSource)
+  // already picked, several wait for a pick unless the address names one (address.js, chooseSource)
   function showGame(g, asked) {
     var mine = ++turn;
     var box = $('sources');

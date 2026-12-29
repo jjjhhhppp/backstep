@@ -161,9 +161,26 @@
     return { state: 'on', text: 'on and working', when: o.shownAt ? 'last note at ' + clock(o.shownAt) : 'checked at ' + clock(o.checkedAt) };
   }
 
-  // which parts of the page show: before a player's scores are on screen, only the search
-  function pageParts(shown) {
-    return { list: !!shown, fresh: !!shown, notify: !!shown };
+  // what to say about a player lookup, only what the service said. an empty answer can be a typo or a private profile
+  // (the api serves neither), so it never shows a backlog; a record marked private shows nothing from it; a player
+  // found with no scores for the game shows no list either. at: {service, game, name: as typed, mode: its name or '',
+  // unsure: the lookup's none can also be a player with nothing in this game, the api's words say, file: the scores are a file's}
+  function playerNote(p, nRecords, at) {
+    var game = at.game + (at.mode ? ' ' + at.mode : '');
+    if (!p && at.unsure) {
+      return { show: false, msg: at.service + ' has no ' + game + ' scores for ' + at.name + ': either the name isn\'t on ' +
+        at.service + ', or it has no ' + game + ' scores there.' };
+    }
+    if (!p) {
+      return { show: false, msg: at.service + ' has no public player named ' + at.name +
+        '. the name may be misspelled, or the profile may be private.' };
+    }
+    if (p.private === true) return { show: false, msg: 'this profile is private, so nothing from it is shown.' };
+    if (at.file) return { show: true, msg: nRecords ? '' : 'no plays yet' };
+    if (!nRecords) {
+      return { show: false, msg: p.name + ' is on ' + at.service + ', but has no ' + game + ' scores there yet.' };
+    }
+    return { show: true, msg: '' };
   }
 
   // the backlog choice, in the page's words. the words are the same for every game: a game's own names for a rung
@@ -335,7 +352,7 @@
     hideLine: hideLine,
     hideNote: hideNote,
     forgetNote: forgetNote,
-    pageParts: pageParts,
+    playerNote: playerNote,
     toCsv: toCsv,
     toJson: toJson,
     ago: ago,
