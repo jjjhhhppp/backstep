@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-/* backstep: reads a game's source file (sources/<id>.json) and turns that game's api answers, or a file the
+/* backstep, source: reads a game's source file (sources/<id>.json) and turns that game's api answers, or a file the
    player picks (localfile.js), into backstep's model. nothing here knows one game. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./errors.js')({}), require('./localfile.js'));
