@@ -135,7 +135,9 @@
   function draw(ui) {
     var src = ui.src;
     drawAlso(ui);
-    var have = !!(ui.player && ui.songs && ui.charts && ui.recs);
+    // while a player is looked up (ui.looking) no list shows: not the player before's, which the box, the address and the
+    // status no longer name, nor a part of the new one's
+    var have = !!(ui.player && ui.songs && ui.charts && ui.recs) && !ui.looking;
     var parts = pageParts(have);
     byId('list').hidden = !parts.list;
     // a file is read once, when it is picked: no read again and no notifications

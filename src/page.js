@@ -59,7 +59,7 @@
       head: $('head'), comp: $('comp'), thead: $('thead'), tbody: $('tbody'), links: {}, ths: {},
       kind: src.defaultKind, sort: 'title', desc: false, player: null, songs: null, charts: null, recs: null, busy: 0,
       backlog: $('backlog'), bscore: $('bscore'), among: $('among'), bType: null, bItem: null, bl: null,
-      refreshing: null, looking: 0, fileRead: 0, rank: {}, onChange: changed,
+      refreshing: null, looking: 0, note: '', fileRead: 0, rank: {}, onChange: changed,
       modes: $('modes'), modeLinks: {}, mode: null, modeName: '', modeHash: null, asked: '' };
     ui.alsoHead = ui.also.firstChild;
     src.grades.forEach(function (g, i) { ui.rank[g.id] = i; });
@@ -230,11 +230,12 @@
     var got = src.local.picked();
     if (!st.player || !got) {
       $('fileplayer').value = '';
+      drop();
       nobody(st.player ? src.local.again : got && got.players.length > 1 ? 'this file has ' + got.players.length + ' players: pick one.' : '');
       return;
     }
     $('fileplayer').value = got.players.some(function (p) { return p.label === st.player; }) ? st.player : '';
-    if (ui.player && ui.player.asked === st.player) { render(); return; }
+    if (ui.player && ui.player.asked === st.player) { drop(); render(); return; }
     show(st.player);
   }
 
@@ -360,6 +361,14 @@
     location.hash = ui.modeHash;
   }
 
+  // a lookup on its way, dropped: its answer is not drawn, and the status says again what it said of the list on screen
+  function drop() {
+    if (!ui.looking) return;
+    ui.busy++;
+    ui.looking = 0;
+    status(ui.player && ui.data ? ui.note : '');
+  }
+
   // first: this source was just opened, and the steps above have said what the link got wrong
   function fromHash(first) {
     // the address the strip's pick just made says what the controls already say: the note and the panel stay as the
@@ -382,10 +391,10 @@
     setMode(st.mode);
     ui.asked = st.player;
     if (src.local) { fileHash(st); return; }
-    if (!st.player) { status(''); render(); return; }
+    if (!st.player) { drop(); status(''); render(); return; }
     ui.who.value = st.player;
     // the player on screen, asked for again: nothing to read, unless the api no longer had them at the last read
-    if (ui.player && ui.player.asked === st.player && !ui.player.gone) { render(); return; }
+    if (ui.player && ui.player.asked === st.player && !ui.player.gone) { drop(); render(); return; }
     show(st.player);
   }
 
@@ -399,10 +408,12 @@
     render();
   }
   // a read is of the mode on screen when it starts. its lists, player and scores go on screen together at the end,
-  // and only if no other read or mode was asked for meanwhile
+  // and only if no other read or mode was asked for meanwhile. until then no list shows, and one that fails brings back
+  // the list before
   function show(name) {
     var ticket = ++ui.busy, mode = ui.mode, inMode = ui.modeName ? ' in ' + ui.modeName : '';
     ui.looking = ticket;
+    render();
     var done = function () { if (ui.looking === ticket) ui.looking = 0; };
     var lists;
     Promise.all([load.songs(), load.charts(mode)]).then(function (sc) {
@@ -425,8 +436,10 @@
         ui.at = d.at;
         ui.failedAt = d.failed ? d.failed.at : 0;
         tick();
-        status(d.failed ? staleNote('read new scores', d.failed.e, d.failed.at, d.at, Date.now())
-          : playerNote(p, d.clears.length + d.plays.length).msg);
+        // ui.note: what the status says of the list on screen, kept for a lookup that is dropped
+        ui.note = d.failed ? staleNote('read new scores', d.failed.e, d.failed.at, d.at, Date.now())
+          : playerNote(p, d.clears.length + d.plays.length).msg;
+        status(ui.note);
         render();
       });
     }).catch(function (e) {
@@ -436,8 +449,11 @@
       if (e.name === 'GoneError') { load.forget(name); nobody(playerNote(null).msg); return; }
       // the file reader's own words: no file picked in this visit, no such player in it, or scores that fit no chart
       if (e.name === 'FileError') { nobody(e.message); return; }
-      // the list on screen (if any) stays; the note says what failed
-      var still = ui.player && ui.player.asked !== name ? ' still showing ' + ui.player.name + '\'s list.' : '';
+      // the list before (if any) comes back; the note says what failed
+      var on = ui.player;
+      var still = on && on.asked !== name ? ' still showing ' + on.name + '\'s list.' : '';
+      // a read again that ended during the lookup found the player on screen gone
+      if (on && on.gone) still += ' ' + on.name + ' is no longer found, and the list shown is from ' + ago(ui.at, Date.now()) + '.';
       status(staleNote('look up ' + name + inMode, e, Date.now(), null, Date.now()) + still);
       render();
     });
@@ -510,7 +526,9 @@
       updateRecs(records(d.clears, d.plays, src.game, src.def.ladders, !src.has.clears));
       ui.at = d.at;
       ui.failedAt = 0;
-      status(playerNote(p, d.clears.length + d.plays.length).msg);
+      ui.note = playerNote(p, d.clears.length + d.plays.length).msg;
+      if (ui.looking) return; // another player is looked up: the status says so until that read ends
+      status(ui.note);
       render();
       tick();
     }, function (e) {
@@ -521,10 +539,12 @@
       if (e.name === 'GoneError') {
         p.gone = true;
         load.forget(p.asked);
-        status(playerNote(null).msg + ' the list shown is from ' + ago(ui.at, Date.now()) + '.');
+        ui.note = playerNote(null).msg + ' the list shown is from ' + ago(ui.at, Date.now()) + '.';
+        if (!ui.looking) status(ui.note);
         return;
       }
-      status(staleNote('read new scores', e, ui.failedAt, ui.at, Date.now()));
+      ui.note = staleNote('read new scores', e, ui.failedAt, ui.at, Date.now());
+      if (!ui.looking) status(ui.note);
     });
   }
 

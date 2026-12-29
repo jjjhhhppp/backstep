@@ -56,3 +56,4 @@ first version.
 - an Asphyxia DDR save keeps the last play of each chart, so its one backlog is not played yet. a MonkeyBusiness save keeps the best, so it also offers below a score, and for DDR no full combo yet
 - under the list the page counts what it did not read from the file. a file that isn't this game's save gets a message and no list
 - O.N.G.E.K.I. from AquaDX too, read live in the browser by the AquaNet username, as maimai DX and CHUNITHM: full combo, all break, grade and score, no clears yet. an AquaNet user with no O.N.G.E.K.I. data reads as not found, as AquaDX answers
+- while another player is looked up, no list shows until their scores are all read. a lookup that fails brings back the list before
