@@ -35,4 +35,4 @@ backstep is free, with no ads. it isn't affiliated with any of them, nor with St
 
 ## about
 
-a personal hobby project, shared as-is, with no warranty and no support. issues and pull requests aren't wanted. a security problem goes by SECURITY.md. MIT licence, see LICENSE.
+a personal hobby project, shared as-is, with no warranty and no support. `tests/live-check.js` runs here weekly and checks each service still answers the way the page reads it. issues and pull requests aren't wanted. a security problem goes by SECURITY.md. MIT licence, see LICENSE.
