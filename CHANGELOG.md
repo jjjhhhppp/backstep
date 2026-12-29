@@ -28,17 +28,17 @@ first version.
 - maimai DX and CHUNITHM from AquaDX, read live in the browser by the AquaNet username and credited with its licence (CC BY-NC-SA 4.0). the chart lists are Tachi's seed files, joined to AquaDX's records on the game's music id and difficulty, never on titles. backlogs: not played yet, no full combo yet, no perfect yet and below a score, and below a grade for maimai DX. AquaDX gives no clear for a chart, so a played chart reads "played" rather than "failed", the summary counts charts played, and notifications tell of a new chart played. CHUNITHM's World's End charts are left out
 - a source's api can be asked with a POST and a json body, a grade can be worked out from a score, and plays can be joined to the chart list on the game's own ids: all game-neutral
 - a song or chart that doesn't read is left out of its list and said under the list, not the whole list lost. a source file states how many it expects: more is an error on the page
-- an AquaDX user with no data for the game is found with nothing played, not shown as an error
+- the page says only what the service said, and shows no list without scores. it says "<service> has no public player named <name>", or "<name> is on <service>, but has no <game> scores there yet". AquaDX answers both the same for O.N.G.E.K.I., so there the page says it can be either. a player renamed or deleted since the last visit reads as not found on AquaDX and Kamaitachi too
 - the AquaDX credit links its licence, CC BY-NC-SA 4.0
 - a full browser store drops the least used saved lists first; the notification switch stays
 - DJMAX RESPECT V from V-ARCHIVE, read live in the browser by the player's nickname: unplayed, played and full combo, with the backlogs not played yet, no full combo yet and below a score
 - a mode strip for DJMAX RESPECT V (4B, 5B, 6B, 8B): only the mode picked is read, the mode is in the address and never stored
 - picking another mode takes the list away until that mode is read, so no chart or score shows under another mode's name
 - V-ARCHIVE's records have no clear and no perfect, so the page offers neither; notifications tell of a new chart played in the mode on screen
-- a nickname V-ARCHIVE doesn't have, or a player renamed since the last visit, reads "no public player by that name", never a player with nothing played
+- a nickname V-ARCHIVE doesn't have, or a player renamed since the last visit, reads "V-ARCHIVE has no public player named …", never a player with nothing played
 - a source file can declare modes, keep its charts inside its song list, and read the player lookup from the records answer: all game-neutral
 - picking a mode is a step in the browser's history: back returns to the mode before, forward goes on again
-- a player whose records fit none of the game's charts gets an error and no list, not every chart unplayed: SOUND VOLTEX from Kamaitachi, maimai DX and CHUNITHM from AquaDX, DJMAX RESPECT V from V-ARCHIVE. a player with no records still shows with nothing played
+- a player whose records fit none of the game's charts gets an error and no list, not every chart unplayed: SOUND VOLTEX from Kamaitachi, maimai DX and CHUNITHM from AquaDX, DJMAX RESPECT V from V-ARCHIVE
 - each source's credit is one line, "data from X.", with the data's licence linked where known. thanks and disclaimers are in the README
 - the README says where each game's scores come from
 - the footer's lucid.gay badge loads live first, and the copy in `img/` shows when lucid.gay can't be reached
@@ -55,5 +55,5 @@ first version.
 - players of a file show as player 1, player 2, or by the name in the file. a file with several waits for a pick unless the address names one of them
 - an Asphyxia DDR save keeps the last play of each chart, so its one backlog is not played yet. a MonkeyBusiness save keeps the best, so it also offers below a score, and for DDR no full combo yet
 - under the list the page counts what it did not read from the file. a file that isn't this game's save gets a message and no list
-- O.N.G.E.K.I. from AquaDX too, read live in the browser by the AquaNet username, as maimai DX and CHUNITHM: full combo, all break, grade and score, no clears yet. an AquaNet user with no O.N.G.E.K.I. data reads as not found, as AquaDX answers
+- O.N.G.E.K.I. from AquaDX too, read live in the browser by the AquaNet username, as maimai DX and CHUNITHM: full combo, all break, grade and score, no clears yet. AquaDX answers an AquaNet user with no O.N.G.E.K.I. data as not found, so the page says the name isn't there or has no scores there
 - while another player is looked up, no list shows until their scores are all read. a lookup that fails brings back the list before

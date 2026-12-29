@@ -398,12 +398,18 @@
     show(st.player);
   }
 
+  // what the notes about a player say: the service as the source step names it, the game, the name as typed and the mode.
+  // unsure: the lookup's none can also be a player with nothing in this game, the api's words say
+  function said(name, modeName, unsure) {
+    return { service: src.name, game: src.gameName, name: name, mode: modeName || '', unsure: !!unsure,
+      file: !!src.local };
+  }
   // nobody to show: no list, and the note says why
   function nobody(msg) {
     ui.player = null;
     ui.recs = null;
     ui.data = null;
-    liveSync();
+    tick(); // the live channel closes, and the time of the last read goes with the list
     status(msg);
     render();
   }
@@ -411,21 +417,24 @@
   // and only if no other read or mode was asked for meanwhile. until then no list shows, and one that fails brings back
   // the list before
   function show(name) {
-    var ticket = ++ui.busy, mode = ui.mode, inMode = ui.modeName ? ' in ' + ui.modeName : '';
+    var ticket = ++ui.busy, mode = ui.mode, modeName = ui.modeName, inMode = modeName ? ' in ' + modeName : '';
     ui.looking = ticket;
     render();
     var done = function () { if (ui.looking === ticket) ui.looking = 0; };
-    var lists;
+    var lists, heard = {};
     Promise.all([load.songs(), load.charts(mode)]).then(function (sc) {
       lists = sc;
-      return load.player(name, mode);
+      return load.player(name, mode, heard);
     }).then(function (p) {
       if (ticket !== ui.busy) return;
-      var note = playerNote(p, 1);
+      var note = playerNote(p, 1, said(name, modeName, heard.either));
       if (!note.show) { done(); nobody(note.msg); return; }
       return load.scores(p, false, mode).then(function (d) {
         if (ticket !== ui.busy) return;
         done();
+        // found, with no scores for the game: said, and no list
+        var none = playerNote(p, d.clears.length + d.plays.length, said(name, modeName));
+        if (!none.show) { nobody(none.msg); return; }
         ui.songs = lists[0];
         ui.charts = lists[1];
         // what the lists left out, for the line under the list
@@ -438,7 +447,7 @@
         tick();
         // ui.note: what the status says of the list on screen, kept for a lookup that is dropped
         ui.note = d.failed ? staleNote('read new scores', d.failed.e, d.failed.at, d.at, Date.now())
-          : playerNote(p, d.clears.length + d.plays.length).msg;
+          : none.msg;
         status(ui.note);
         render();
       });
@@ -446,7 +455,7 @@
       if (ticket !== ui.busy) return;
       done();
       // a player kept from an earlier lookup that the api no longer has: none, and the next search asks afresh
-      if (e.name === 'GoneError') { load.forget(name); nobody(playerNote(null).msg); return; }
+      if (e.name === 'GoneError') { load.forget(name); nobody(playerNote(null, 0, said(name, modeName)).msg); return; }
       // the file reader's own words: no file picked in this visit, no such player in it, or scores that fit no chart
       if (e.name === 'FileError') { nobody(e.message); return; }
       // the list before (if any) comes back; the note says what failed
@@ -522,11 +531,19 @@
     load.scores(p, true, p.mode).then(function (d) {
       done();
       if (ui.player !== p) return;
+      var note = playerNote(p, d.clears.length + d.plays.length, said(p.asked, ui.modeName));
+      ui.note = note.msg;
+      // the service now has no scores for the player: no list, and no more reads until the name is searched for
+      if (!note.show) {
+        if (!ui.looking) { nobody(note.msg); return; }
+        ui.player = ui.recs = ui.data = null;
+        liveSync();
+        return;
+      }
       ui.data = d;
       updateRecs(records(d.clears, d.plays, src.game, src.def.ladders, !src.has.clears));
       ui.at = d.at;
       ui.failedAt = 0;
-      ui.note = playerNote(p, d.clears.length + d.plays.length).msg;
       if (ui.looking) return; // another player is looked up: the status says so until that read ends
       status(ui.note);
       render();
@@ -539,7 +556,8 @@
       if (e.name === 'GoneError') {
         p.gone = true;
         load.forget(p.asked);
-        ui.note = playerNote(null).msg + ' the list shown is from ' + ago(ui.at, Date.now()) + '.';
+        ui.note = playerNote(null, 0, said(p.asked, ui.modeName)).msg + ' the list shown is from ' +
+          ago(ui.at, Date.now()) + '.';
         if (!ui.looking) status(ui.note);
         return;
       }

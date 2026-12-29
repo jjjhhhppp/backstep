@@ -179,12 +179,26 @@
     return { offer: offer, ticked: ticked.filter(function (k) { return offer.indexOf(k) >= 0; }) };
   }
 
-  // what to say about a player lookup: an empty answer can be a typo or a private profile (the api serves neither),
-  // so it never shows a backlog; a record marked private shows nothing from it
-  function playerNote(p, nRecords) {
-    if (!p) return { show: false, msg: 'no public player by that name. the name may be misspelled, or the profile may be private.' };
+  // what to say about a player lookup, only what the service said. an empty answer can be a typo or a private profile
+  // (the api serves neither), so it never shows a backlog; a record marked private shows nothing from it; a player
+  // found with no scores for the game shows no list either. at: {service, game, name: as typed, mode: its name or '',
+  // unsure: the lookup's none can also be a player with nothing in this game, the api's words say, file: the scores are a file's}
+  function playerNote(p, nRecords, at) {
+    var game = at.game + (at.mode ? ' ' + at.mode : '');
+    if (!p && at.unsure) {
+      return { show: false, msg: at.service + ' has no ' + game + ' scores for ' + at.name + ': either the name isn\'t on ' +
+        at.service + ', or it has no ' + game + ' scores there.' };
+    }
+    if (!p) {
+      return { show: false, msg: at.service + ' has no public player named ' + at.name +
+        '. the name may be misspelled, or the profile may be private.' };
+    }
     if (p.private === true) return { show: false, msg: 'this profile is private, so nothing from it is shown.' };
-    return { show: true, msg: nRecords ? '' : 'no plays yet' };
+    if (at.file) return { show: true, msg: nRecords ? '' : 'no plays yet' };
+    if (!nRecords) {
+      return { show: false, msg: p.name + ' is on ' + at.service + ', but has no ' + game + ' scores there yet.' };
+    }
+    return { show: true, msg: '' };
   }
 
   // live: a new score into the saved data, the way a read would have it (best score per chart, clears apart). the

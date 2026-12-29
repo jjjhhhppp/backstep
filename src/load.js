@@ -150,14 +150,15 @@
     }
     var chartsOf = function (mode) { return src.nested ? seen['charts:' + mode] : seen.charts; };
     var pk = function (name) { return src.id + ':player:' + name.toLowerCase(); };
-    function player(name, mode) {
+    // heard: given, heard.either is set when the api's none can also be a player with nothing in this game
+    function player(name, mode, heard) {
       // a file's player is found in the file as picked: nothing of it is looked up or kept
       if (src.local) return src.player(net, name);
       var k = pk(name);
       var v = cget(k, DAY);
       if (v) return Promise.resolve(v);
       say('looking up ' + name);
-      return src.player(net, name, mode).then(function (p) {
+      return src.player(net, name, mode, heard).then(function (p) {
         if (p) cset(k, p);
         return p;
       }, function (e) {
@@ -194,7 +195,9 @@
       say('reading ' + p.name + '\'s scores');
       return src.scores(net, p, chartsOf(mode), mode).then(function (got) {
         var d = kept(src, chartsOf(mode), got);
-        save(p, d, mode);
+        // no scores is not kept, and an older copy goes: the next search asks again, and offline shows no old list
+        if (d.clears.length + d.plays.length) save(p, d, mode);
+        else cdel(k);
         return d;
       }).catch(function (e) {
         // offline: the last scores kept in this browser, marked as old (never as no plays)

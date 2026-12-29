@@ -252,13 +252,17 @@
   // what a request's absent is for the net: the status, or {status, says}: says(answer, text) is true when the answer's
   // field holds one of the texts in has, or, with no field, when the answer's own text does (an answer that isn't JSON).
   // the same status with other words (a route the api doesn't have) is an error. noScores, on the player request: the
-  // texts that say the player is there but has nothing in this game; heard sets heard.noScores
+  // texts that say the player is there but has nothing in this game; heard sets heard.noScores. alsoNoScores, on the
+  // player request: the texts of has that the api answers a player with nothing in this game too (heard.either).
+  // gone, on the plays request: the texts that say there is no such player (heard.gone)
   function absentOf(req, heard) {
     var a = req.absent;
     if (!isObj(a)) return a;
     var hit = function (list, v) { return typeof v === 'string' && (list || []).some(function (h) { return v.indexOf(h) >= 0; }); };
     var has = function (v) {
       if (hit(a.noScores, v)) { if (heard) heard.noScores = true; return true; }
+      if (hit(a.gone, v)) { if (heard) heard.gone = true; return true; }
+      if (hit(a.alsoNoScores, v)) { if (heard) heard.either = true; return true; }
       return hit(a.has, v);
     };
     return { status: a.status,
@@ -285,7 +289,12 @@
     var req = def.requests[name], answer = got.answer;
     // absent: the api answered with the status named in req.absent (net.js). a player with nothing in this game is
     // the name as typed, found, with no plays
-    if (answer === undefined) return got.heard.noScores ? [{ id: vars.name, name: String(vars.name), private: null }] : [];
+    if (answer === undefined) {
+      if (got.heard.noScores) return [{ id: vars.name, name: String(vars.name), private: null }];
+      var none = [];
+      if (got.heard.either) Object.defineProperty(none, 'either', { value: true });
+      return none;
+    }
     var read = reader(def, name), most = leftOf(def)[name];
     var rows = req.paged ? mapEach([].concat(answer), read, name, most)
       : mapList(answer, req, REQUESTS[name].model, def.ladders, { only: name === 'charts' ? chartsOnly(def, req) : null, read: read, name: name, most: most });
@@ -539,13 +548,19 @@
     });
   }
 
-  // absent: 404, or {status: 404, field, has, noScores}: the texts that say none, looked for in the answer's field (with
-  // no field, in the answer's text); noScores (player only): the texts that say the player has nothing in this game
+  // absent: 404, or {status: 404, field, has, noScores, alsoNoScores, gone}: the texts that say none, looked for in the
+  // answer's field (with no field, in the answer's text); noScores (player only): the texts that say the player has
+  // nothing in this game. alsoNoScores (player only, without noScores): those of has that the api answers a player with
+  // nothing in this game too. gone (plays only): the texts that say no such player; has may then be left out
   var texts = function (l) { return Array.isArray(l) && l.length > 0 && l.every(function (h) { return typeof h === 'string' && !!h; }); };
   function okAbsent(a, name) {
     if (a === 404) return true;
-    return isObj(a) && a.status === 404 && (a.field === undefined || (typeof a.field === 'string' && !!a.field)) && texts(a.has) &&
-      (a.noScores === undefined || (name === 'player' && texts(a.noScores)));
+    return isObj(a) && a.status === 404 && (a.field === undefined || (typeof a.field === 'string' && !!a.field)) &&
+      (texts(a.has) || (a.has === undefined && a.gone !== undefined)) &&
+      (a.noScores === undefined || (name === 'player' && texts(a.noScores))) &&
+      (a.alsoNoScores === undefined || (name === 'player' && texts(a.alsoNoScores) && a.noScores === undefined && Array.isArray(a.has) &&
+        a.alsoNoScores.every(function (h) { return a.has.indexOf(h) >= 0; }))) &&
+      (a.gone === undefined || (name === 'plays' && texts(a.gone)));
   }
 
   // lamps in a request: each ladder names a path (or {path, map}) that gives one of its rungs
@@ -713,7 +728,8 @@
     if (req.reserved !== undefined && (name !== 'player' || !Array.isArray(req.reserved) ||
       req.reserved.some(function (n) { return typeof n !== 'string' || !n; }))) bad(k + '.reserved', 'on player: names no player can have');
     if (req.absent !== undefined && (!okAbsent(req.absent, name) || req.paged)) {
-      bad(k + '.absent', '404 or {status: 404, field, has, noScores on player}, on a request that is not paged');
+      bad(k + '.absent', '404 or {status: 404, field, has, noScores or alsoNoScores on player, gone on plays}, on a request that is ' +
+        'not paged');
     }
     checkKeep(k, name, req, bad);
     if (!isObj(req.fields)) { bad(k + '.fields', 'missing'); return; }
@@ -843,7 +859,7 @@
         if (held) p.held = null;
         return (held ? Promise.resolve(held) : ask(net, def, name, vars)).then(function (got) {
           // the player was found before: no such player now is a player gone or renamed, never one with no plays
-          if (got.answer === undefined && name === lookup) throw new GoneError(name + ': no player ' + p.id);
+          if (got.answer === undefined && (name === lookup || got.heard.gone)) throw new GoneError(name + ': no player ' + p.id);
           var rows = rowsOf(def, name, got, vars);
           if (!joins) return rows;
           var found = joinPlays(rows, charts);
@@ -895,7 +911,8 @@
       charts: function (net, mode) {
         return nested ? file(net).then(function (answer) { return chartsOf(answer, mode); }) : load(net, def, 'charts', {});
       },
-      player: function (net, name, mode) {
+      // heard: given, heard.either is set when the api's none can also be a player with nothing in this game
+      player: function (net, name, mode, heard) {
         // a name of only dots would be another route once the address is normalised, and a reserved name needs a login: none, no request
         if (/^\.+$/.test(String(name)) || reserved.indexOf(String(name).toLowerCase()) >= 0) return Promise.resolve(null);
         if (lookup) {
@@ -912,6 +929,7 @@
         }
         var byId = /^\d+$/.test(name) && !!def.requests.player.queryById;
         return load(net, def, 'player', { name: name, id: byId ? +name : name }, byId).then(function (list) {
+          if (list.either && heard) heard.either = true;
           return list.filter(function (p) { return same(p, name); })[0] || null;
         });
       },

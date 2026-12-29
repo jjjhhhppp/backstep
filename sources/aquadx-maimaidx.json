@@ -129,7 +129,8 @@
       "absent": {
         "status": 404,
         "has": [
-          "User not found"
+          "User not found",
+          "Card not found"
         ],
         "noScores": [
           "Game data not found"
@@ -149,8 +150,9 @@
       "body": "{gameIds}",
       "absent": {
         "status": 404,
-        "has": [
-          "User not found"
+        "gone": [
+          "User not found",
+          "Card not found"
         ]
       },
       "fields": {

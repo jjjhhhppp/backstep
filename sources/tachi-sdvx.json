@@ -118,7 +118,9 @@
         "status": 404,
         "field": "description",
         "has": [
-          "has not played",
+          "has not played"
+        ],
+        "gone": [
           "does not exist"
         ]
       },
